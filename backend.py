@@ -1,4 +1,5 @@
 import os
+import sys
 from functools import lru_cache
 from pathlib import Path
 
@@ -7,48 +8,23 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 # ---------------------------------------------------------
-# EDIÇÃO EXIBIDA NO APP
-# Para voltar à 1ª edição, troque o número abaixo ou rode com
-#   NORLAM_EDICAO=1 streamlit run app.py
-# Os csv são os exportados pelo Utilitarios.R (R) e ficam na pasta do app.
+# ESCOPO DOS DADOS
+# O app.py carrega uma cópia deste arquivo para cada escopo (1ª edição,
+# 2ª edição ou todas juntas), definindo ESCOPO antes de executá-lo.
+# Importando direto, vale a variável de ambiente NORLAM_EDICAO
+# (um número, ou "todas"); sem ela, a 2ª edição.
+# Os csv e a lista de edições ficam em edicoes.py.
 # ---------------------------------------------------------
-EDICAO = int(os.environ.get("NORLAM_EDICAO", 2))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from edicoes import TODAS, ARQUIVOS_EDICAO, carregar_dados, edicoes_disponiveis
 
-ARQUIVOS_EDICAO = {
-    1: "dados.csv",
-    2: "dados_ed2.csv",
-}
+_escopo = globals().get("ESCOPO", os.environ.get("NORLAM_EDICAO", "2"))
+ESCOPO = TODAS if str(_escopo).lower() in ("todas", "todos", "all") else int(_escopo)
 
+EDICAO = None if ESCOPO == TODAS else ESCOPO   # None = todas as edições
+MULTI = ESCOPO == TODAS
 
-def carregar_dados(edicao):
-    arquivo = ARQUIVOS_EDICAO.get(edicao)
-
-    if arquivo is None:
-        raise ValueError(
-            f"Edição {edicao} não cadastrada. Adicione o csv em ARQUIVOS_EDICAO."
-        )
-
-    # procura na pasta de onde o app foi iniciado e, depois, ao lado do backend.py
-    caminho = Path(arquivo)
-    if not caminho.exists():
-        caminho = Path(__file__).parent / arquivo
-
-    if not caminho.exists():
-        raise FileNotFoundError(
-            f"Não encontrei '{arquivo}' (edição {edicao}). "
-            "Copie o csv exportado pelo Utilitarios.R para a pasta do app."
-        )
-
-    dados = pd.read_csv(caminho)
-
-    # o csv da 1ª edição não tem a coluna "edicao"
-    if "edicao" not in dados.columns:
-        dados["edicao"] = edicao
-
-    return dados
-
-
-df = carregar_dados(EDICAO)
+df = carregar_dados(ESCOPO)
 
 
 def get_jogador(nome):
@@ -203,7 +179,7 @@ def notas_por_jogo(nome):
     
     jogador["nota"] = jogador.apply(nota_jogo, axis=1)
     
-    return jogador[["id_jogo", "nota"]]
+    return jogador[["edicao", "jogo_num", "id_jogo", "nota"]]
 
 def cor_nota(nota):
     if nota >= 8:
@@ -338,21 +314,32 @@ def adicionar_adversario():
 
 adicionar_adversario()
 
-# Time de cada jogador na edição (usado para colorir o gráfico XY).
+# Time de cada jogador (usado nas cores e nos rankings "do time").
 # Vem dos próprios dados: se o elenco mudar, não precisa editar nada.
-mapa_times = {} if df.empty else (
-    df.groupby("nome_jogador")["time"]
-    .agg(lambda s: s.mode().iloc[0])
-    .str.lower()
-    .to_dict()
-)
+# Juntando edições, vale o time da edição mais recente do jogador.
+def _montar_mapas_de_times():
+    atual, historico = {}, {}
+
+    for nome, g in df.groupby("nome_jogador"):
+        por_edicao = [
+            (int(e), gg["time"].mode().iloc[0])
+            for e, gg in sorted(g.groupby("edicao"), key=lambda x: x[0])
+        ]
+        historico[nome] = por_edicao
+        atual[nome] = por_edicao[-1][1].lower()
+
+    return atual, historico
+
+mapa_times, historico_times = ({}, {}) if df.empty else _montar_mapas_de_times()
 
 def label_jogo(row):
     # enquanto só um time do jogo estiver no csv, o adversário aparece como "?"
     adversario = row["adversario"] if pd.notna(row["adversario"]) else "?"
 
+    prefixo = f"{int(row['edicao'])}ª ed · " if MULTI else ""
+
     return (
-        f"{row['time']} {row['placar_time']} x {row['placar_adv']} {adversario} | "
+        f"{prefixo}{row['time']} {row['placar_time']} x {row['placar_adv']} {adversario} | "
         f"Rodada {row['rodada']} ({row['fase']})"
     )
 
@@ -607,8 +594,8 @@ def badge_formatado(badge):
 def stats_por_jogo():
     grouped = df.groupby("nome_jogador").mean(numeric_only=True)
 
-    # "edicao" é identificação, não estatística (não entra nos eixos do XY)
-    return grouped.drop(columns=["edicao"], errors="ignore")
+    # "edicao" e "jogo_num" são identificação, não estatística
+    return grouped.drop(columns=["edicao", "jogo_num"], errors="ignore")
 
 # (com a base vazia o app mostra um aviso, então não calcula nada aqui)
 features = pd.DataFrame() if df.empty else features_por_jogador()
