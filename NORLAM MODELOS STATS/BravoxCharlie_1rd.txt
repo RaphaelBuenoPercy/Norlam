@@ -1,0 +1,102 @@
+bravo x charlie 1rd
+Vitão:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 24 / 21, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 1 / 1
+Defesas: 5 / 4, Defesas Dificies: 2 / 1
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Alleck:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 22 / 16, Chances Criadas: 0
+Desarmes: 6, Interceptações: 2, Bloqueios: 10, Posse Ganha, Perdida: 6 / 5
+Chutes (No Gol): 1 / 0, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 3 / 2, Dribles Sofridos (Feitos): 4 / 2
+
+Bebrabo:
+Gol: 1, Assist: 1, Pré Ast: 0
+Passes (Certos): 25 / 24, Chances Criadas: 3
+Desarmes: 1, Interceptações: 2, Bloqueios: 5, Posse Ganha, Perdida: 7 / 6
+Chutes (No Gol): 2 / 1, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 6 / 3, Dribles Sofridos (Feitos): 0 / 0
+
+Gigio:
+Gol: 4, Assist: 0, Pré Ast: 0
+Passes (Certos): 29 / 20, Chances Criadas: 4
+Desarmes: 2, Interceptações: 0, Bloqueios: 4, Posse Ganha, Perdida: 3 / 4
+Chutes (No Gol): 6 / 6, Boas Chances de Gol (Feitas): 4 / 2
+Dribles (Certos): 3 / 1, Dribles Sofridos (Feitos): 1 / 0
+
+Gui Simoes:
+Gol: 2, Assist: 2, Pré Ast: 1
+Passes (Certos): 21 / 15, Chances Criadas: 1
+Desarmes: 2, Interceptações: 0, Bloqueios: 4, Posse Ganha, Perdida: 5 / 7
+Chutes (No Gol): 7 / 3, Boas Chances de Gol (Feitas): 4 / 2
+Dribles (Certos): 5 / 3, Dribles Sofridos (Feitos): 4 / 2
+
+Gustavo:
+Gol: 0, Assist: 1, Pré Ast: 0
+Passes (Certos): 5 / 3, Chances Criadas: 0
+Desarmes: 0, Interceptações: 1, Bloqueios: 5, Posse Ganha, Perdida: 4 / 2
+Chutes (No Gol): 1 / 0, Boas Chances de Gol (Feitas): 1 / 0
+Dribles (Certos): 2 / 1, Dribles Sofridos (Feitos): 1 / 1
+
+Matheuzinho:
+Gol: 0, Assist: 1, Pré Ast: 0
+Passes (Certos): 12 / 10, Chances Criadas: 1
+Desarmes: 2, Interceptações: 1, Bloqueios: 1, Posse Ganha, Perdida: 3 / 1
+Chutes (No Gol): 0 / 0, Boas Chances de Gol (Feitas): 1 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 1 / 0
+
+
+--------------------------------------------------------------------
+
+
+Fernando:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 19 / 13, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 1, Posse Ganha, Perdida: 1 / 3
+Defesas: 9 / 3, Defesas Dificies: 7 / 2
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Gabigol:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 15 / 12, Chances Criadas: 3
+Desarmes: 2, Interceptações: 3, Bloqueios: 7, Posse Ganha, Perdida: 4 / 4
+Chutes (No Gol): 2 / 1, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 1 / 1, Dribles Sofridos (Feitos): 4 / 1
+
+Arnaldo:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 11 / 9, Chances Criadas: 0
+Desarmes: 0, Interceptações: 2, Bloqueios: 11, Posse Ganha, Perdida: 3 / 3
+Chutes (No Gol): 3 / 1, Boas Chances de Gol (Feitas): 1 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 3 / 1
+
+Bernardo Simoes:
+Gol: 0, Assist: 1, Pré Ast: 0
+Passes (Certos): 27 / 19, Chances Criadas: 2
+Desarmes: 2, Interceptações: 2, Bloqueios: 8, Posse Ganha, Perdida: 7 / 8
+Chutes (No Gol): 4 / 2, Boas Chances de Gol (Feitas): 1 / 0
+Dribles (Certos): 6 / 3, Dribles Sofridos (Feitos): 3 / 2
+
+Jeffinho:
+Gol: 0, Assist: 0, Pré Ast: 1 
+Passes (Certos): 7 / 3, Chances Criadas: 0
+Desarmes: 1, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 2 / 2
+Chutes (No Gol): 1 / 0, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 1 / 1
+
+Bezin:
+Gol: 1, Assist: 0, Pré Ast: 0
+Passes (Certos): 15 / 10, Chances Criadas: 2
+Desarmes: 3, Interceptações: 0, Bloqueios: 2, Posse Ganha, Perdida: 5 / 13
+Chutes (No Gol): 6 / 3, Boas Chances de Gol (Feitas): 5 / 1
+Dribles (Certos): 5 / 1, Dribles Sofridos (Feitos): 4 / 2
+
+Danni:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 1 / 1, Chances Criadas: 0
+Desarmes: 1, Interceptações: 0, Bloqueios: 1, Posse Ganha, Perdida: 0 / 0
+Chutes (No Gol): 0 / 0, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 3 / 2

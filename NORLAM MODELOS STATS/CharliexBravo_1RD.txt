@@ -1,0 +1,103 @@
+Charlie x Bravo
+Fernando
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Arnaldo
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Gabigol
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Jeffinho
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Bernardo Simoes
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Bezin
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Danni
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+
+
+-------------------------------------------------------------------------
+
+
+Vitão
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Arnaldo
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Gabigol
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Jeffinho
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Bernardo Simoes
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Bezin
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Danni
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 0 / 0, Chances Criadas: 0
+Desarmes: 0, Interceptações: 0, Bloqueios: 0, Posse Ganha, Perdida: 0 / 0
+Defesas: 0 / 0, Defesas Difíceis: 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0

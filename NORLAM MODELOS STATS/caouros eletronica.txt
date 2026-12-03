@@ -1,0 +1,27 @@
+Grupo 1
+
+Começa: Mesas Laranjas
+Primeiro QR CODE leva para: Caeng (check)
+
+Segundo QR CODE (Estará no Caeng) leva para: Maglev (check)
+
+Tereiro QR CODE (Estará no Maglev) leva para: Biblioteca do B (check)
+
+Quarto QR CODE (Estará na biblioteca do B) leva para: Final Bandejão do CT2/H
+
+
+
+
+
+Grupo 2
+Começa: Mesas Laranjas
+Primeiro QR CODE leva para: Ponto do CCMN (check)
+
+Segundo QR CODE (Estará no Ponto do CCMN) leva para: Daeq (check)
+
+Terceiro QR CODE (Estará no Daeq) leva para: Gremio da Coppe (check)
+
+Quarto QR CODE (Estará no Gremio da Coppe) leva para: Final Bandejão do CT2/H
+
+
+

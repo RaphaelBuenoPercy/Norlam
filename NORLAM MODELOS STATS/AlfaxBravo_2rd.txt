@@ -1,0 +1,104 @@
+Vitão:
+Gol: 0, Assist: 1, Pré Ast: 2
+Passes (Certos): 20/17 Chances Criadas: 2
+Desarmes: 0, Interceptações: 1, Bloqueios: 0, Posse Ganha, Perdida: 2 / 3
+Defesas: 9 / 4, Defesas Difíceis: 8 / 4
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Alleck:
+Gol: 2 Assist: 1, Pré Ast: 0
+Passes (Certos): 19 / 13 Chances Criadas: 1
+Desarmes: 2, Interceptações: 3, Bloqueios: 3, Posse Ganha, Perdida: 5 / 3
+Chutes (No Gol): 4 / 3, Boas Chances de Gol (Feitas): 2 / 2
+Dribles (Certos): 4 / 3 Dribles Sofridos (Feitos): 2 / 2
+
+Bebrabo:
+Gol: 0, Assist: 1, Pré Ast: 0
+Passes (Certos): 19 / 16 Chances Criadas: 1
+Desarmes: 3, Interceptações: 2, Bloqueios: 0, Posse Ganha, Perdida: 5 / 5
+Chutes (No Gol): 8 / 6 Boas Chances de Gol (Feitas): 3 / 0
+Dribles (Certos): 6 / 5 Dribles Sofridos (Feitos): 2 / 2
+
+Gigio:
+Gol: 1 Assist: 1, Pré Ast: 0
+Passes (Certos): 15 / 13 Chances Criadas: 5
+Desarmes: 4, Interceptações: 2 Bloqueios: 0, Posse Ganha, Perdida: 5 / 4
+Chutes (No Gol): 5 / 4 Boas Chances de Gol (Feitas): 3 / 1
+Dribles (Certos): 3 / 1 Dribles Sofridos (Feitos): 4 / 4
+
+Guilherme:
+Gol: 1, Assist: 0, Pré Ast: 0
+Passes (Certos): 27 / 18 Chances Criadas: 1
+Desarmes: 4, Interceptações: 2, Bloqueios: 1, Posse Ganha, Perdida: 7 / 7
+Chutes (No Gol): 12 / 5 Boas Chances de Gol (Feitas): 4/1
+Dribles (Certos): 15 / 11, Dribles Sofridos (Feitos): 1 / 1
+
+Gustavo
+Gol: 0, Assist: 1, Pré Ast: 0
+Passes (Certos): 13 / 12 Chances Criadas: 3
+Desarmes: 1, Interceptações: 1, Bloqueios: 1, Posse Ganha, Perdida: 4 / 0
+Chutes (No Gol): 2 / 1, Boas Chances de Gol (Feitas): 1 / 0
+Dribles (Certos): 1 / 0, Dribles Sofridos (Feitos): 1 / 0
+
+Mateuzin:
+Gol: 1, Assist: 0, Pré Ast: 0
+Passes (Certos): 10 / 9 Chances Criadas: 0
+Desarmes: 1, Interceptações: 4 Bloqueios: 0, Posse Ganha, Perdida: 4 / 2
+Chutes (No Gol): 2 / 1 Boas Chances de Gol (Feitas): 1 / 1
+Dribles (Certos): 3 / 2 Dribles Sofridos (Feitos): 1 / 1
+
+
+-----------------------------------------------------------------------------
+
+
+Alan:
+Gol: 0, Assist: 2, Pré Ast: 0
+Passes (Certos): 24 / 17 Chances Criadas: 2
+Desarmes: 0, Interceptações: 2, Bloqueios: 0, Posse Ganha, Perdida: 2 / 3
+Defesas: 15 / 9, Defesas Difíceis: 8 / 4
+Dribles (Certos): 1 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Baroni:
+Gol: 1 Assist: 0, Pré Ast: 0
+Passes (Certos): 13 / 10, Chances Criadas: 3
+Desarmes: 0, Interceptações: 4, Bloqueios: 2, Posse Ganha, Perdida:  5 / 0
+Chutes (No Gol): 2 / 0, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 4 / 2, Dribles Sofridos (Feitos): 1 / 1
+
+Granja:
+Gol: 1, Assist: 0, Pré Ast: 1
+Passes (Certos): 10 / 5 Chances Criadas: 1
+Desarmes: 2, Interceptações: 2, Bloqueios: 1, Posse Ganha, Perdida: 2 / 2
+Chutes (No Gol): 3 / 0, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 1 / 1, Dribles Sofridos (Feitos): 0 / 0
+
+Artur:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 14 / 10 Chances Criadas: 1
+Desarmes: 0, Interceptações: 4 Bloqueios: 2, Posse Ganha, Perdida: 5 / 3
+Chutes (No Gol): 2 /  1, Boas Chances de Gol (Feitas): 1/0
+Dribles (Certos): 3 / 2, Dribles Sofridos (Feitos): 3 / 3
+
+Luiz Marcelo:
+Gol: 0, Assist: 1, Pré Ast: 0
+Passes (Certos): 7 / 5 Chances Criadas: 0
+Desarmes: 2, Interceptações: 4 Bloqueios: 1, Posse Ganha, Perdida: 4 / 6
+Chutes (No Gol): 1 / 0, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 0 / 0, Dribles Sofridos (Feitos): 0 / 0
+
+Gabriel Mateus:
+Gol: 0, Assist: 0, Pré Ast: 0
+Passes (Certos): 12 / 7, Chances Criadas: 0
+Desarmes: 0, Interceptações: 1, Bloqueios: 1, Posse Ganha, Perdida: 2 / 4
+Chutes (No Gol): 4 / 0, Boas Chances de Gol (Feitas): 0 / 0
+Dribles (Certos): 12 / 7, Dribles Sofridos (Feitos): 6 / 6
+
+Nicolas:
+Gol: 3 Assist: 1 Pré Ast: 0
+Passes (Certos): 9 / 9, Chances Criadas: 1
+Desarmes: 2, Interceptações: 2, Bloqueios: 1, Posse Ganha, Perdida: 5 / 5
+Chutes (No Gol): 6 / 5, Boas Chances de Gol (Feitas): 4 / 3
+Dribles (Certos): 7 / 6, Dribles Sofridos (Feitos): 3 / 2
+
+
+
