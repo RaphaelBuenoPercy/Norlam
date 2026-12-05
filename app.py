@@ -45,12 +45,13 @@ COR_PLOT = {"Alfa": "white", "Bravo": "black", "Charlie": "red", "Delta": "blue"
 COR_NOTA = {"green": "#2ecc71", "orange": "#f39c12", "red": "#e74c3c"}
 
 # nas comparações, nestas estatísticas quem tem MENOS é quem está melhor
-MENOR_MELHOR = {"posse_perdida", "dribles_sofridos"}
+MENOR_MELHOR = {"posse_perdida", "dribles_sofridos", "pct_dribles_sofridos"}
 
 # como os números aparecem agrupados na aba "Jogador"
 CATEGORIAS_LINHA = {
     "⚽ Ataque": ["gols", "chutes_tentados", "chutes_no_gol",
                  "boas_chances", "boas_chances_convertidas"],
+    "🤝 Participações em gol": ["ga", "ga_pre"],
     "🎯 Criação e passe": ["assists", "pre_ast", "chances_criadas",
                           "passes_totais", "passes_certos"],
     "🛡️ Defesa": ["desarmes", "interceptacoes", "bloqueios"],
@@ -65,6 +66,25 @@ CATEGORIAS_GOLEIRO = {
     "🛡️ Defesa e posse": ["desarmes", "interceptacoes", "bloqueios",
                          "posse_ganha", "posse_perdida"],
 }
+
+# Porcentagem que aparece no cartão de cada estatística:
+# coluna -> (porcentagem do backend, legenda). A conta fica em backend.PORCENTAGENS.
+PCT_CARTAO = {
+    "passes_certos":            ("pct_passes", "de acerto"),
+    "chutes_no_gol":            ("pct_chutes", "dos chutes"),
+    "gols":                     ("pct_conversao", "de conversão"),
+    "boas_chances_convertidas": ("pct_boas_chances", "convertidas"),
+    "dribles":                  ("pct_dribles", "de acerto"),
+    "dribles_sofridos":         ("pct_dribles_sofridos", "das tentativas"),
+    "posse_ganha":              ("pct_posse", "da posse"),
+    "defesas":                  ("pct_defesas", "das tentativas"),
+    "defesas_dificies":         ("pct_defesas_dificeis", "das difíceis"),
+}
+
+# porcentagens disponíveis na comparação e nos gráficos
+PCT_LINHA = ["pct_passes", "pct_chutes", "pct_conversao", "pct_boas_chances",
+             "pct_dribles", "pct_dribles_sofridos", "pct_posse"]
+PCT_GOLEIRO = ["pct_defesas", "pct_defesas_dificeis", "pct_passes", "pct_posse"]
 
 CSS = """
 <style>
@@ -93,6 +113,7 @@ CSS = """
   background:rgba(128,128,128,.10); border:1px solid rgba(128,128,128,.20); }
 .nl-card .rotulo { font-size:.74rem; opacity:.75; }
 .nl-card .valor { font-size:1.65rem; font-weight:700; line-height:1.25; }
+.nl-card .pct { font-size:.8rem; font-weight:600; color:#4C8BF5; margin-top:-.1rem; }
 .nl-card .sub { font-size:.72rem; opacity:.6; }
 
 .nl-rk-linha { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.45rem; }
@@ -121,6 +142,14 @@ CSS = """
 .nl-vs td { padding:.38rem .4rem; border-bottom:1px solid rgba(128,128,128,.15); }
 .nl-vs .rot { opacity:.75; font-size:.82rem; }
 .nl-vs .venc { color:#2ecc71; font-weight:800; }
+.nl-vs .sec td { font-size:.72rem; letter-spacing:.08em; opacity:.6; padding-top:.8rem; text-align:left; }
+.nl-tab { width:100%; border-collapse:collapse; font-size:.93rem; }
+.nl-tab th { text-align:center; font-size:.72rem; letter-spacing:.06em; opacity:.65;
+  padding:.4rem; border-bottom:2px solid rgba(128,128,128,.35); }
+.nl-tab td { text-align:center; padding:.42rem .4rem; border-bottom:1px solid rgba(128,128,128,.15); }
+.nl-tab .esq { text-align:left; }
+.nl-tab .venc { color:#2ecc71; font-weight:800; }
+.nl-tab tr.lider td { background:rgba(241,196,15,.10); }
 .nl-vs .head td { font-weight:700; border-bottom:2px solid rgba(128,128,128,.35); }
 </style>
 """
@@ -173,6 +202,9 @@ def hero(jogador, mini=False):
     n_jogos = len(B.get_jogador(jogador))
     icone = "🧤" if B.eh_goleiro(jogador) else "⚽"
     classe = "nl-hero nl-hero-mini" if mini else "nl-hero"
+    cons = B.consistencia(jogador)
+    chip_cons = (f"<span class='nl-chip' title='Desvio padrão das notas por jogo (menor = mais regular)'>"
+                 f"Consistência ±{cons:.2f}</span>" if pd.notna(cons) else "")
 
     html(f"""
     <div class='{classe}'>
@@ -180,7 +212,7 @@ def hero(jogador, mini=False):
         <div class='nome'>{icone} {jogador}</div>
         <div class='meta'>{chips_times(jogador)}
           <span class='nl-chip'>{posicao_do(jogador)}</span>
-          <span class='nl-chip'>{n_jogos} jogos</span></div>
+          <span class='nl-chip'>{n_jogos} jogos</span>{chip_cons}</div>
         <div class='selo'>{selo}</div>
       </div>
       <div class='nl-nota'>
@@ -192,14 +224,24 @@ def hero(jogador, mini=False):
 
 
 def grid_cards(itens):
-    """itens: lista de (rótulo, valor, subtítulo) ou (rótulo, valor, subtítulo, html extra)"""
+    """itens: lista de dicts com rotulo, valor, sub e, se houver, pct e extra"""
     cards = ""
-    for item in itens:
-        rotulo, valor, sub = item[:3]
-        extra = item[3] if len(item) > 3 else ""
-        cards += (f"<div class='nl-card'><div class='rotulo'>{rotulo}</div>"
-                  f"<div class='valor'>{valor}</div><div class='sub'>{sub}</div>{extra}</div>")
+    for it in itens:
+        pct = f"<div class='pct'>{it['pct']}</div>" if it.get("pct") else ""
+        cards += (f"<div class='nl-card'><div class='rotulo'>{it['rotulo']}</div>"
+                  f"<div class='valor'>{it['valor']}</div>{pct}"
+                  f"<div class='sub'>{it.get('sub', '')}</div>{it.get('extra', '')}</div>")
     html(f"<div class='nl-grid'>{cards}</div>")
+
+
+def texto_pct(coluna, valor):
+    """valor entre 0 e 1 (ou vazio) -> '80.5% de acerto'"""
+    if coluna not in PCT_CARTAO:
+        return ""
+    legenda = PCT_CARTAO[coluna][1]
+    if pd.isna(valor):
+        return "— sem tentativas"
+    return f"{valor * 100:.1f}% {legenda}"
 
 
 def barra(rotulo, valor):
@@ -296,8 +338,12 @@ def aba_visao_geral(jogador):
                "Passe o mouse sobre a posição para ver os detalhes.")
 
     def cartao(c):
-        return (nome_bonito(c), int(total[c]), f"média {media[c]:.2f} por jogo",
-                pilulas_rank(jogador, c, pool_camp, pool_time))
+        pct = ""
+        if c in PCT_CARTAO:
+            pct = texto_pct(c, B.tabela_pct.loc[jogador, PCT_CARTAO[c][0]])
+        return {"rotulo": nome_bonito(c), "valor": int(total[c]),
+                "sub": f"média {media[c]:.2f} por jogo", "pct": pct,
+                "extra": pilulas_rank(jogador, c, pool_camp, pool_time)}
 
     usados = set()
     for titulo, cols in categorias.items():
@@ -323,6 +369,16 @@ def aba_eficiencia(jogador):
     for i, (nome, valor) in enumerate(B.eficiencia_avancada(jogador).items()):
         with (col1 if i % 2 == 0 else col2):
             barra(nome, valor)
+
+
+def cartao_jogo(coluna, linha):
+    """Cartão de uma estatística em um jogo (com a porcentagem daquele jogo)."""
+    pct = ""
+    if coluna in PCT_CARTAO:
+        acertos, totais = B.PORCENTAGENS[PCT_CARTAO[coluna][0]]
+        total = sum(linha[c] for c in totais)
+        pct = texto_pct(coluna, linha[acertos] / total if total else float("nan"))
+    return {"rotulo": nome_bonito(coluna), "valor": int(linha[coluna]), "sub": "", "pct": pct}
 
 
 def aba_jogo_a_jogo(jogador):
@@ -355,13 +411,82 @@ def aba_jogo_a_jogo(jogador):
     categorias = CATEGORIAS_GOLEIRO if B.eh_goleiro(jogador) else CATEGORIAS_LINHA
     for titulo, cols in categorias.items():
         st.markdown(f"##### {titulo}")
-        grid_cards([(nome_bonito(c), int(linha[c]), "") for c in cols])
+        grid_cards([cartao_jogo(c, linha) for c in cols])
+
+
+def aba_splits(jogador):
+    # a) fase
+    st.markdown("##### 🆚 Fase: Grupos x Mata-Mata")
+    st.caption("Médias por jogo; as porcentagens somam acertos e tentativas. "
+               "O mata-mata inclui a final.")
+    sf = B.splits_fase(jogador)
+    linhas = [
+        (r.rotulo, r.grupos, r.mata,
+         r.maior_melhor if r.maior_melhor in (True, False) else None, r.fmt)
+        for r in sf.itertuples()
+    ]
+    tabela_vs("Grupos", "Mata-Mata", linhas)
+
+    # b) adversário
+    st.markdown("##### 🎯 Por adversário")
+    adv = B.splits_adversario(jogador)
+    if adv.empty:
+        st.info("Sem jogos para mostrar.")
+    else:
+        adv_tab = pd.DataFrame({
+            "Adversário": adv["adversario"], "Jogos": adv["jogos"],
+            "Nota média": adv["nota"].round(2), "Gols": adv["gols"],
+            "Assistências": adv["assists"], "G+A": adv["ga"],
+        })
+        st.dataframe(adv_tab, hide_index=True)
+
+    # c) evolução entre edições (só juntando edições)
+    if not B.MULTI:
+        return
+
+    st.markdown("##### 📈 Evolução entre edições")
+    ev = B.evolucao_por_edicao(jogador)
+
+    if len(ev) < 2:
+        st.info(f"{jogador} jogou só uma edição, então ainda não há evolução para comparar.")
+        return
+
+    goleiro = B.eh_goleiro(jogador)
+    if goleiro:
+        metricas = [("Nota média", "nota", 2), ("Defesas por jogo", "defesas_jogo", 2),
+                    ("% de defesas", "pct_defesas", 1)]
+        graf_cols = ["pct_defesas"]
+    else:
+        metricas = [("Nota média", "nota", 2), ("G+A por jogo", "ga_jogo", 2)] + \
+                   [(i, i, 0) for i in B.INDICES_RADAR]
+        graf_cols = list(B.INDICES_RADAR)
+
+    ultima, anterior = ev.iloc[-1], ev.iloc[-2]
+    for col, (rotulo, chave, casas) in zip(st.columns(len(metricas)), metricas):
+        col.metric(rotulo, f"{ultima[chave]:.{casas}f}",
+                   delta=f"{ultima[chave] - anterior[chave]:+.{casas}f}")
+    st.caption(f"Valores da {int(ultima['edicao'])}ª edição, com a variação em relação à "
+               f"{int(anterior['edicao'])}ª. Os índices são o percentil do jogador entre os "
+               "jogadores de cada edição (como no radar).")
+
+    longo = ev.assign(edição=ev["edicao"].map(lambda e: f"{int(e)}ª ed")).melt(
+        id_vars=["edição"], value_vars=graf_cols, var_name="índice", value_name="valor")
+    fig = px.line(longo, x="edição", y="valor", color="índice", markers=True,
+                  title="Índices por edição" if not goleiro else "% de defesas por edição")
+    fig.update_xaxes(title=None)
+    fig.update_yaxes(title=None, range=[0, 100])
+    st.plotly_chart(estilo_grafico(fig, 340))
+
+    ev_tab = ev.rename(columns={
+        "edicao": "Edição", "jogos": "Jogos", "nota": "Nota média", "ga_jogo": "G+A por jogo",
+        "defesas_jogo": "Defesas por jogo", "pct_defesas": "% de defesas"}).round(2)
+    st.dataframe(ev_tab, hide_index=True)
 
 
 def aba_jogador(jogador):
     hero(jogador)
 
-    t1, t2, t3 = st.tabs(["📋 Visão geral", "📈 Eficiência", "🗓️ Jogo a jogo"])
+    t1, t2, t3, t4 = st.tabs(["📋 Visão geral", "📈 Eficiência", "🗓️ Jogo a jogo", "📊 Splits"])
 
     with t1:
         aba_visao_geral(jogador)
@@ -369,44 +494,70 @@ def aba_jogador(jogador):
         aba_eficiencia(jogador)
     with t3:
         aba_jogo_a_jogo(jogador)
+    with t4:
+        aba_splits(jogador)
 
 
 # =========================================================
 # ABA 2 - COMPARAR
 # =========================================================
 
-def tabela_versus(j1, j2):
-    t1, t2 = B.stats_total(j1), B.stats_total(j2)
+def tabela_vs(cab_a, cab_b, linhas):
+    """Tabela lado a lado (A | métrica | B).
+    linhas: (rótulo, a, b, maior_melhor, formato) ou um texto (título de seção).
+    maior_melhor None = sem destaque; formato = casas decimais ou "pct".
+    Devolve [vitórias de A, vitórias de B, empates]."""
 
-    # (rótulo, valor 1, valor 2, quanto maior melhor?, casas decimais)
-    linhas = [("Nota Média", B.nota_media(j1), B.nota_media(j2), True, 2)]
-    for c in t1.index:
-        linhas.append((nome_bonito(c), t1[c], t2.get(c, 0), c not in MENOR_MELHOR, 0))
+    def formatar(v, formato):
+        if pd.isna(v):
+            return "—"
+        return f"{v:.1f}%" if formato == "pct" else f"{v:.{formato}f}"
 
-    vitorias = [0, 0, 0]  # jogador 1, jogador 2, empates
+    vitorias = [0, 0, 0]
     corpo = ""
 
-    for rotulo, a, b, maior_melhor, casas in linhas:
-        if a == b:
-            cls_a = cls_b = ""
-            vitorias[2] += 1
-        elif (a > b) == maior_melhor:
-            cls_a, cls_b = "venc", ""
-            vitorias[0] += 1
-        else:
-            cls_a, cls_b = "", "venc"
-            vitorias[1] += 1
+    for linha in linhas:
+        if isinstance(linha, str):
+            corpo += f"<tr class='sec'><td colspan='3'>{linha}</td></tr>"
+            continue
+
+        rotulo, a, b, maior_melhor, formato = linha
+        cls_a = cls_b = ""
+
+        if maior_melhor is not None and not (pd.isna(a) or pd.isna(b)):  # sem dado: ninguém "vence"
+            if a == b:
+                vitorias[2] += 1
+            elif (a > b) == maior_melhor:
+                cls_a = "venc"
+                vitorias[0] += 1
+            else:
+                cls_b = "venc"
+                vitorias[1] += 1
 
         corpo += (
-            f"<tr><td class='{cls_a}'>{a:.{casas}f}</td>"
+            f"<tr><td class='{cls_a}'>{formatar(a, formato)}</td>"
             f"<td class='rot'>{rotulo}</td>"
-            f"<td class='{cls_b}'>{b:.{casas}f}</td></tr>"
+            f"<td class='{cls_b}'>{formatar(b, formato)}</td></tr>"
         )
 
-    cabecalho = f"<tr class='head'><td>{j1}</td><td></td><td>{j2}</td></tr>"
+    cabecalho = f"<tr class='head'><td>{cab_a}</td><td></td><td>{cab_b}</td></tr>"
     html(f"<table class='nl-vs'>{cabecalho}{corpo}</table>")
 
     return vitorias
+
+
+def tabela_versus(j1, j2):
+    t1, t2 = B.stats_total(j1), B.stats_total(j2)
+    p1, p2 = B.tabela_pct.loc[j1] * 100, B.tabela_pct.loc[j2] * 100
+
+    linhas = [("Nota Média", B.nota_media(j1), B.nota_media(j2), True, 2)]
+    for c in t1.index:
+        linhas.append((nome_bonito(c), t1[c], t2.get(c, 0), c not in MENOR_MELHOR, 0))
+    linhas.append("PORCENTAGENS")
+    for k in (PCT_GOLEIRO if B.eh_goleiro(j1) else PCT_LINHA):
+        linhas.append((nome_bonito(k), p1[k], p2[k], k not in MENOR_MELHOR, "pct"))
+
+    return tabela_vs(j1, j2, linhas)
 
 
 def aba_comparar(jogador_base):
@@ -452,6 +603,160 @@ def aba_comparar(jogador_base):
 
 
 # =========================================================
+# ABA - TIMES
+# =========================================================
+
+def aba_times():
+    # ---------- classificação ----------
+    st.markdown("##### 🏁 Classificação")
+    modo = st.radio("Jogos considerados", ["Todos os jogos", "Só fase de grupos"], horizontal=True)
+    cl = B.classificacao("grupos" if modo == "Só fase de grupos" else None)
+
+    if cl.empty:
+        st.info("Ainda não há jogos para a classificação.")
+        return
+
+    linhas = ""
+    for pos, r in enumerate(cl.itertuples(), start=1):
+        classe = "lider" if pos == 1 else ""
+        linhas += (
+            f"<tr class='{classe}'><td>{pos}</td><td class='esq'>{chip_time(r.time)}</td>"
+            f"<td>{r.J}</td><td>{r.V}</td><td>{r.E}</td><td>{r.D}</td>"
+            f"<td>{r.GP}</td><td>{r.GC}</td><td>{r.SG:+d}</td><td><b>{r.Pts}</b></td></tr>"
+        )
+    cab = "".join(f"<th{' class=esq' if t == 'TIME' else ''}>{t}</th>"
+                  for t in ["#", "TIME", "J", "V", "E", "D", "GP", "GC", "SG", "PTS"])
+    html(f"<table class='nl-tab'><tr>{cab}</tr>{linhas}</table>")
+    st.caption("Vitória 3 pts, empate 1. Critérios: pontos, saldo e gols pró."
+               + (" Somando todas as edições." if B.MULTI else ""))
+
+    # ---------- comparativo coletivo ----------
+    st.markdown("##### 📊 Média por jogo")
+    sc = B.stats_coletivas().set_index("time").loc[list(cl["time"])].reset_index()
+    colunas = [("gols", "Gols", True, 2), ("gols_sofridos", "Gols sofridos", False, 2),
+               ("chutes", "Chutes", True, 1), ("chutes_gol", "Chutes no gol", True, 1),
+               ("passes", "Passes", True, 1), ("pct_passes", "% Passes", True, 1),
+               ("desarmes", "Desarmes", True, 1), ("posse_ganha", "Posse ganha", True, 1)]
+    melhor = {c: (sc[c].max() if maior else sc[c].min()) for c, _, maior, _ in colunas}
+
+    corpo = ""
+    for r in sc.to_dict("records"):
+        celulas = ""
+        for c, _, _, casas in colunas:
+            cls = "venc" if r[c] == melhor[c] else ""
+            celulas += f"<td class='{cls}'>{r[c]:.{casas}f}</td>"
+        corpo += f"<tr><td class='esq'>{chip_time(r['time'])}</td><td>{int(r['jogos'])}</td>{celulas}</tr>"
+    cab = "<th class=esq>TIME</th><th>JOGOS</th>" + "".join(f"<th>{t.upper()}</th>" for _, t, _, _ in colunas)
+    html(f"<table class='nl-tab'><tr>{cab}</tr>{corpo}</table>")
+    st.caption("Soma dos jogadores do time em cada jogo (gols vêm do placar). "
+               "Em verde, o melhor time em cada coluna.")
+
+    # ---------- elenco e líderes ----------
+    st.divider()
+    time = st.selectbox("Time", list(cl["time"]))
+    st.markdown(f"##### 👥 Elenco {chip_time(time)}", unsafe_allow_html=True)
+
+    lid = B.lideres_time(time)
+
+    def cartao_lider(rotulo, lider, legenda):
+        if lider is None:
+            return {"rotulo": rotulo, "valor": "—", "sub": ""}
+        return {"rotulo": rotulo, "valor": lider[0], "sub": legenda(lider[1])}
+
+    grid_cards([
+        cartao_lider("⚽ Artilheiro", lid["artilheiro"], lambda v: f"{int(v)} gols"),
+        cartao_lider("🎯 Garçom", lid["garcom"], lambda v: f"{int(v)} assistências"),
+        cartao_lider("⭐ Melhor nota", lid["melhor_nota"], lambda v: f"nota média {v:.2f}"),
+    ])
+
+    el = B.elenco_time(time)
+    tabela_el = pd.DataFrame({
+        "Jogador": el["nome_jogador"], "Pos.": el["posicao"],
+        **({"Edições": el["edicoes"]} if B.MULTI else {}),
+        "Jogos": el["jogos"], "Nota média": el["nota"].round(2),
+        "Gols": el["gols"], "Assist.": el["assists"], "G+A": el["ga"],
+    })
+    st.dataframe(tabela_el, hide_index=True)
+    if B.MULTI:
+        st.caption("Números só dos jogos pelo time escolhido.")
+
+
+# =========================================================
+# ABA - PARTIDAS
+# =========================================================
+
+COLETIVO_PARTIDA = [
+    ("gols", "Gols", True, 0), ("chutes_tentados", "Chutes", True, 0),
+    ("chutes_no_gol", "Chutes no gol", True, 0), ("boas_chances", "Boas chances", True, 0),
+    ("chances_criadas", "Chances criadas", True, 0), ("passes_totais", "Passes", True, 0),
+    ("pct_passes", "% de passes certos", True, "pct"), ("dribles", "Dribles certos", True, 0),
+    ("desarmes", "Desarmes", True, 0), ("interceptacoes", "Interceptações", True, 0),
+    ("bloqueios", "Bloqueios", True, 0), ("posse_ganha", "Posse ganha", True, 0),
+    ("posse_perdida", "Posse perdida", False, 0), ("defesas", "Defesas do goleiro", True, 0),
+]
+
+
+def aba_partidas():
+    partidas = B.lista_partidas()
+    rotulos = dict(zip(partidas["id_jogo"], partidas["label"]))
+
+    id_jogo = st.selectbox("Escolha a partida", list(partidas["id_jogo"]),
+                           format_func=lambda i: rotulos[i])
+    r = B.resumo_partida(id_jogo)
+
+    if r is None:
+        st.info("Partida sem dados.")
+        return
+
+    ta = r["times"][0]
+    tb = r["times"][1] if len(r["times"]) > 1 else None
+    gols_b = r["placar"][tb] if tb else "?"
+    mvp = r["mvp"]
+    cor = COR_NOTA[B.cor_nota(mvp["nota"])]
+
+    # ---------- cabeçalho ----------
+    html(f"""
+    <div class='nl-hero'>
+      <div>
+        <div class='nome'>{chip_time(ta)} {r['placar'][ta]} × {gols_b} {chip_time(tb) if tb else ''}</div>
+        <div class='meta'><span class='nl-chip'>{r['fase']}</span>
+          <span class='nl-chip'>Rodada {r['rodada']}</span>
+          <span class='nl-chip'>{r['edicao']}ª edição · jogo {r['jogo_num']}</span></div>
+        <div class='selo'>⭐ MVP: <b>{mvp['nome']}</b> {chip_time(mvp['time'])}</div>
+      </div>
+      <div class='nl-nota'>
+        <div class='valor' style='color:{cor}'>{mvp['nota']:.2f}</div>
+        <div class='rotulo'>NOTA DO MVP</div>
+      </div>
+    </div>
+    """)
+
+    # ---------- comparativo coletivo ----------
+    st.markdown("##### ⚔️ Números coletivos")
+    if tb is None:
+        st.info(f"Só os dados do {ta} foram lançados para este jogo.")
+    else:
+        c = r["coletivo"]
+        linhas = [(rot, c.loc[ta, col], c.loc[tb, col], maior, fmt)
+                  for col, rot, maior, fmt in COLETIVO_PARTIDA]
+        v = tabela_vs(chip_time(ta), chip_time(tb), linhas)
+        st.caption(f"{ta} vence em {v[0]} números · {tb} vence em {v[1]} · empates: {v[2]}")
+
+    # ---------- box score ----------
+    st.markdown("##### 📋 Box score (por nota)")
+    box = r["box"]
+    tabela_box = pd.DataFrame({
+        "Jogador": box["nome_jogador"], "Time": box["time"],
+        "Pos.": box["posicao"].fillna("—"), "Nota": box["nota"].round(2),
+        "Gols": box["gols"], "Assist.": box["assists"], "Chutes": box["chutes_tentados"],
+        "% Passes": box["pct_passes"].round(1), "Desarmes": box["desarmes"],
+        "Defesas": [d if B.eh_goleiro(n) else None
+                    for n, d in zip(box["nome_jogador"], box["defesas"])],
+    })
+    st.dataframe(tabela_box, hide_index=True)
+
+
+# =========================================================
 # ABA 3 - RANKINGS
 # =========================================================
 
@@ -474,6 +779,12 @@ def lista_ranking(titulo, serie, n=5, casas=0):
 def aba_rankings(escopo):
     r_gols, r_assists, r_mvp, r_nota = dados_rankings(escopo)
 
+    # mínimo de jogos: vale para a nota (destaque e ranking) e para "Média por jogo"
+    jogos_por_jogador = B.df.groupby("nome_jogador").size()
+    minimo_jogos = st.number_input("Mínimo de jogos (nota e médias por jogo)",
+                                   min_value=1, max_value=50, value=2, step=1)
+    r_nota = r_nota[jogos_por_jogador.reindex(r_nota.index).fillna(0) >= minimo_jogos]
+
     st.markdown("##### 🏆 Destaques" + (" (somando todas as edições)" if B.MULTI else ""))
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -493,16 +804,23 @@ def aba_rankings(escopo):
     goleiros = posicao == "Goleiros"
 
     if goleiros:
-        opcoes = ["defesas", "tentativas_defesa", "pct_defesas", "nota"]
+        opcoes = ["defesas", "tentativas_defesa", "pct_defesas", "pct_defesas_dificeis", "nota"]
     else:
-        opcoes = ["gols", "assists", "chances_criadas", "passes_totais", "desarmes",
-                  "pct_passes", "pct_chutes", "pct_dribles", "nota"]
+        opcoes = ["gols", "assists", "ga", "ga_pre", "chances_criadas", "passes_totais", "desarmes",
+                  "pct_passes", "pct_chutes", "pct_conversao", "pct_boas_chances",
+                  "pct_dribles", "pct_posse", "nota"]
 
     stat = f2.selectbox("Estatística", opcoes, format_func=nome_bonito)
 
     # porcentagens e nota já são médias; nas demais dá para escolher
-    eh_taxa = stat.startswith("pct_") or stat == "nota"
-    if eh_taxa:
+    eh_pct = stat.startswith("pct_")
+    minimo = 0
+    if eh_pct:
+        # poucos lances distorcem a porcentagem (1 de 1 = 100%)
+        minimo = f3.number_input("Mínimo de tentativas", min_value=0, max_value=100,
+                                 value=3, step=1)
+        modo = "Total"
+    elif stat == "nota":
         modo = "Total"
     else:
         # juntando edições, quem jogou mais edições acumula mais: a média é mais justa
@@ -517,6 +835,13 @@ def aba_rankings(escopo):
     ranking = ranking.replace([float("inf"), -float("inf")], 0).fillna(0)
     ranking = ranking[ranking > 0]
     ranking = ranking[[B.eh_goleiro(p) == goleiros for p in ranking.index]]
+
+    if stat == "nota" or modo == "Média por jogo":
+        ranking = ranking[jogos_por_jogador.reindex(ranking.index).fillna(0) >= minimo_jogos]
+
+    if eh_pct and minimo:
+        tentativas = B.tentativas_pct[stat].reindex(ranking.index).fillna(0)
+        ranking = ranking[tentativas >= minimo]
 
     if stat.startswith("pct_"):
         ranking = ranking * 100
@@ -547,32 +872,104 @@ def aba_rankings(escopo):
 # ABA 4 - GRÁFICOS XY
 # =========================================================
 
-def aba_xy():
-    st.caption("Cada ponto é um jogador. As estatísticas marcadas como "
-               "“média/jogo” são a média por partida; Ataque, Criação, Passe, "
-               "Defesa e Drible são os índices do app.")
+FASES_XY = {
+    "Ambas": None,
+    "Só fase de grupos": "grupos",
+    "Só mata-mata": "mata",
+}
 
-    colunas_stat = [c for c in B.colunas_linha() if c in B.stats.columns]
-    df_plot = B.features.join(B.stats[colunas_stat], how="inner")
-    df_plot["jogador"] = df_plot.index
-    df_plot["time"] = df_plot["jogador"].map(time_do)
 
-    opcoes = list(B.features.columns) + colunas_stat
+def filtrar_fase(dados, fase):
+    # o mata-mata inclui a final (que no csv aparece como fase "Final")
+    if fase == "grupos":
+        return dados[dados["fase"] == "Grupos"]
+    if fase == "mata":
+        return dados[dados["fase"].isin(["Mata-Mata", "Final"])]
+    return dados
+
+
+def aba_xy(escopo, disponiveis):
+    # Os filtros desta aba valem só para o gráfico (não dependem da barra lateral);
+    # as edições já vêm marcadas conforme a barra lateral.
+    Bx = carregar_base(TODAS) if len(disponiveis) > 1 else B
+
+    st.caption("Cada ponto é um jogador. Estatísticas “média/jogo” são a média por partida; "
+               "as porcentagens somam os acertos e dividem pelas tentativas; "
+               "Ataque, Criação, Passe, Defesa e Drible são os índices do app.")
+
+    # ---------- filtros dos dados ----------
+    f1, f2, f3 = st.columns([1.2, 1.6, 1.3])
+    padrao_edicoes = list(disponiveis) if escopo == TODAS else [escopo]
+    edicoes_sel = f1.multiselect("Edições", list(disponiveis), default=padrao_edicoes,
+                                 format_func=lambda e: f"{e}ª edição")
+    fase_txt = f2.radio("Fase", list(FASES_XY), horizontal=True)
+    posicao = f3.radio("Posição", ["Jogadores de linha", "Goleiros"], horizontal=True)
+    goleiros = posicao == "Goleiros"
+
+    if not edicoes_sel:
+        st.info("Escolha pelo menos uma edição.")
+        return
+
+    dados = Bx.df[Bx.df["edicao"].isin(edicoes_sel)]
+    dados = filtrar_fase(dados, FASES_XY[fase_txt])
+
+    if dados.empty:
+        st.info("Não há jogos com essa combinação de edição e fase.")
+        return
+
+    n_jogos = dados[["edicao", "jogo_num"]].drop_duplicates().shape[0]
+
+    # ---------- números calculados só sobre o recorte escolhido ----------
+    minimo = st.number_input("Mínimo de tentativas para entrar nas porcentagens",
+                             min_value=0, max_value=100, value=3, step=1)
+
+    indices = Bx.features_por_jogador(dados)
+    medias_jogo = Bx.stats_por_jogo(dados)
+    pct, tentativas = Bx.tabela_porcentagens(dados)
+    pct = pct.where(tentativas >= minimo) * 100          # em %, vazio se poucas tentativas
+    mapa = Bx.montar_mapas_de_times(dados)[0]
+
+    if goleiros:
+        cols_media = [c for c in Bx.colunas_goleiro() if c in medias_jogo.columns]
+        cols_pct = PCT_GOLEIRO
+        cols_indice = []
+        padrao_x, padrao_y = "defesas", "pct_defesas"
+    else:
+        cols_media = [c for c in Bx.colunas_linha() + Bx.PARTICIPACOES if c in medias_jogo.columns]
+        cols_pct = PCT_LINHA
+        cols_indice = list(indices.columns)
+        padrao_x, padrao_y = "Criação", "Ataque"
+
+    tabela = medias_jogo[cols_media].join(pct[cols_pct], how="left")
+    if cols_indice:
+        tabela = tabela.join(indices[cols_indice], how="left")
+
+    tabela = tabela[[Bx.eh_goleiro(p) == goleiros for p in tabela.index]]
+    tabela["jogador"] = tabela.index
+    tabela["time"] = tabela["jogador"].map(lambda p: mapa.get(p, "").capitalize())
+
+    opcoes = cols_indice + cols_media + cols_pct
 
     def rotulo_eixo(c):
-        return nome_bonito(c) if c in B.features.columns else f"{nome_bonito(c)} (média/jogo)"
+        if c in cols_indice or c in Bx.PORCENTAGENS:
+            return Bx.nome_bonito(c)
+        return f"{Bx.nome_bonito(c)} (média/jogo)"
 
-    f1, f2, f3 = st.columns([1, 1, 1])
-    x_axis = f1.selectbox("Eixo X", opcoes, index=opcoes.index("Criação"), format_func=rotulo_eixo)
-    y_axis = f2.selectbox("Eixo Y", opcoes, index=opcoes.index("Ataque"), format_func=rotulo_eixo)
-    times_disp = sorted(df_plot["time"].unique())
-    times_sel = f3.multiselect("Times", times_disp, default=times_disp)
+    g1, g2, g3 = st.columns([1, 1, 1])
+    x_axis = g1.selectbox("Eixo X", opcoes, index=opcoes.index(padrao_x), format_func=rotulo_eixo)
+    y_axis = g2.selectbox("Eixo Y", opcoes, index=opcoes.index(padrao_y), format_func=rotulo_eixo)
+    times_disp = sorted(t for t in tabela["time"].unique() if t)
+    times_sel = g3.multiselect("Times", times_disp, default=times_disp)
 
-    incluir_gol = st.checkbox("Incluir goleiros", value=False)
+    df_plot = tabela[tabela["time"].isin(times_sel)]
+    total_antes = len(df_plot)
+    df_plot = df_plot.dropna(subset=[x_axis, y_axis])
+    fora = total_antes - len(df_plot)
 
-    df_plot = df_plot[df_plot["time"].isin(times_sel)]
-    if not incluir_gol:
-        df_plot = df_plot[[not B.eh_goleiro(p) for p in df_plot["jogador"]]]
+    desc_edicoes = ", ".join(f"{e}ª" for e in sorted(edicoes_sel))
+    st.caption(f"{n_jogos} jogo(s) considerado(s) · edição(ões): {desc_edicoes} · "
+               f"fase: {fase_txt.lower()} · {len(df_plot)} jogadores no gráfico"
+               + (f" · {fora} sem tentativas suficientes para a porcentagem" if fora else ""))
 
     if df_plot.empty:
         st.info("Nenhum jogador para mostrar com esses filtros.")
@@ -595,6 +992,11 @@ def aba_xy():
         yaxis_title=rotulo_eixo(y_axis),
         legend_title_text="",
     )
+    if x_axis in Bx.PORCENTAGENS:
+        fig.update_xaxes(ticksuffix="%")
+    if y_axis in Bx.PORCENTAGENS:
+        fig.update_yaxes(ticksuffix="%")
+
     st.plotly_chart(estilo_grafico(fig, 620), config={"displayModeBar": False})
 
 
@@ -677,8 +1079,8 @@ if B.MULTI:
 else:
     st.caption(f"🏟️ {B.EDICAO}ª edição")
 
-tab_jogador, tab_comparar, tab_rankings, tab_xy = st.tabs(
-    ["👤 Jogador", "⚔️ Comparar", "🏆 Rankings", "📈 Gráficos XY"]
+tab_jogador, tab_comparar, tab_times, tab_partidas, tab_rankings, tab_xy = st.tabs(
+    ["👤 Jogador", "⚔️ Comparar", "🏟️ Times", "📋 Partidas", "🏆 Rankings", "📈 Gráficos XY"]
 )
 
 with tab_jogador:
@@ -687,8 +1089,14 @@ with tab_jogador:
 with tab_comparar:
     aba_comparar(jogador)
 
+with tab_times:
+    aba_times()
+
+with tab_partidas:
+    aba_partidas()
+
 with tab_rankings:
     aba_rankings(escopo)
 
 with tab_xy:
-    aba_xy()
+    aba_xy(escopo, disponiveis)

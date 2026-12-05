@@ -26,6 +26,13 @@ MULTI = ESCOPO == TODAS
 
 df = carregar_dados(ESCOPO)
 
+# participações em gol (colunas derivadas)
+PARTICIPACOES = ["ga", "ga_pre"]
+df["ga"] = df["gols"] + df["assists"]
+df["ga_pre"] = df["gols"] + df["assists"] + df["pre_ast"]
+
+FASES_MATA = ["Mata-Mata", "Final"]   # o mata-mata inclui a final
+
 
 def get_jogador(nome):
     return df[df["nome_jogador"] == nome]
@@ -33,14 +40,14 @@ def get_jogador(nome):
 def stats_total(nome):
     jogador = get_jogador(nome)
     
-    cols = colunas_goleiro() if eh_goleiro(nome) else colunas_linha()
+    cols = colunas_goleiro() if eh_goleiro(nome) else colunas_linha() + PARTICIPACOES
     
     return jogador[cols].sum()
 
 def medias(nome):
     jogador = get_jogador(nome)
     
-    cols = colunas_goleiro() if eh_goleiro(nome) else colunas_linha()
+    cols = colunas_goleiro() if eh_goleiro(nome) else colunas_linha() + PARTICIPACOES
     
     return jogador[cols].mean()
 
@@ -234,8 +241,11 @@ def normalizar_liga(features):
     
     return norm * 100
 
-def features_por_jogador():
-    grouped = df.groupby("nome_jogador").mean(numeric_only=True)
+def features_por_jogador(dados=None):
+    # "dados" permite calcular sobre um recorte (ex.: só mata-mata); sem ele, usa tudo
+    dados = df if dados is None else dados
+
+    grouped = dados.groupby("nome_jogador").mean(numeric_only=True)
 
     features = pd.DataFrame(index=grouped.index)
 
@@ -243,7 +253,7 @@ def features_por_jogador():
     tent = grouped["chutes_tentados"]
     succ = grouped["chutes_no_gol"]
 
-    media_liga = df["chutes_no_gol"].sum() / df["chutes_tentados"].sum()
+    media_liga = dados["chutes_no_gol"].sum() / dados["chutes_tentados"].sum()
     features["Ataque"] = (
     grouped["gols"] * 3 +
     (succ + 10 * media_liga) / (tent + 15) +
@@ -261,7 +271,7 @@ def features_por_jogador():
     tent = grouped["passes_totais"]
     succ = grouped["passes_certos"]
 
-    media_liga = df["passes_certos"].sum() / df["passes_totais"].sum()
+    media_liga = dados["passes_certos"].sum() / dados["passes_totais"].sum()
 
     features["Passe"] = (succ + 30 * media_liga) / (tent + 45)
 
@@ -276,7 +286,7 @@ def features_por_jogador():
     tent = grouped["dribles_tentados"]
     succ = grouped["dribles"]
 
-    media_liga = (df["dribles"].sum() / df["dribles_tentados"].sum())
+    media_liga = (dados["dribles"].sum() / dados["dribles_tentados"].sum())
 
     features["Drible"] = (
     (succ + 40 * media_liga) / (tent + 65)
@@ -317,10 +327,11 @@ adicionar_adversario()
 # Time de cada jogador (usado nas cores e nos rankings "do time").
 # Vem dos próprios dados: se o elenco mudar, não precisa editar nada.
 # Juntando edições, vale o time da edição mais recente do jogador.
-def _montar_mapas_de_times():
+def montar_mapas_de_times(dados=None):
+    dados = df if dados is None else dados
     atual, historico = {}, {}
 
-    for nome, g in df.groupby("nome_jogador"):
+    for nome, g in dados.groupby("nome_jogador"):
         por_edicao = [
             (int(e), gg["time"].mode().iloc[0])
             for e, gg in sorted(g.groupby("edicao"), key=lambda x: x[0])
@@ -330,7 +341,7 @@ def _montar_mapas_de_times():
 
     return atual, historico
 
-mapa_times, historico_times = ({}, {}) if df.empty else _montar_mapas_de_times()
+mapa_times, historico_times = ({}, {}) if df.empty else montar_mapas_de_times()
 
 def label_jogo(row):
     # enquanto só um time do jogo estiver no csv, o adversário aparece como "?"
@@ -508,6 +519,9 @@ def ranking_por_stat(stat):
     elif stat == "nota":
         return ranking_nota()
 
+    elif stat in PORCENTAGENS:
+        valores = tabela_pct[stat]
+
     else:
         valores = grouped[stat]
 
@@ -591,8 +605,43 @@ def badge_formatado(badge):
     cor = cores.get(badge, "white")
     return f"<span style='color:{cor}'><b>{badge}</b></span>"
 
-def stats_por_jogo():
-    grouped = df.groupby("nome_jogador").mean(numeric_only=True)
+# ---------------------------------------------------------
+# PORCENTAGENS
+# chave: (estatística que "deu certo", [estatísticas que formam o total])
+# A porcentagem é sempre soma dos acertos / soma das tentativas
+# (e não a média das porcentagens de cada jogo).
+# ---------------------------------------------------------
+PORCENTAGENS = {
+    "pct_passes":           ("passes_certos",           ["passes_totais"]),
+    "pct_chutes":           ("chutes_no_gol",           ["chutes_tentados"]),
+    "pct_conversao":        ("gols",                    ["chutes_tentados"]),
+    "pct_boas_chances":     ("boas_chances_convertidas", ["boas_chances"]),
+    "pct_dribles":          ("dribles",                 ["dribles_tentados"]),
+    "pct_dribles_sofridos": ("dribles_sofridos",        ["dribles_sofridos_tentados"]),
+    "pct_posse":            ("posse_ganha",             ["posse_ganha", "posse_perdida"]),
+    "pct_defesas":          ("defesas",                 ["tentativas_defesa"]),
+    "pct_defesas_dificeis": ("defesas_dificies",        ["tentativas_defesas_dificies"]),
+}
+
+
+def tabela_porcentagens(dados=None):
+    """Devolve duas tabelas (uma linha por jogador): as porcentagens (0 a 1,
+    vazio quando não houve tentativa) e o número de tentativas de cada uma."""
+    dados = df if dados is None else dados
+    soma = dados.groupby("nome_jogador").sum(numeric_only=True)
+
+    pct, tentativas = {}, {}
+    for chave, (acertos, totais) in PORCENTAGENS.items():
+        total = sum(soma[c] for c in totais)
+        tentativas[chave] = total
+        pct[chave] = soma[acertos] / total.replace(0, np.nan)
+
+    return pd.DataFrame(pct), pd.DataFrame(tentativas)
+
+
+def stats_por_jogo(dados=None):
+    dados = df if dados is None else dados
+    grouped = dados.groupby("nome_jogador").mean(numeric_only=True)
 
     # "edicao" e "jogo_num" são identificação, não estatística
     return grouped.drop(columns=["edicao", "jogo_num"], errors="ignore")
@@ -600,6 +649,7 @@ def stats_por_jogo():
 # (com a base vazia o app mostra um aviso, então não calcula nada aqui)
 features = pd.DataFrame() if df.empty else features_por_jogador()
 stats = pd.DataFrame() if df.empty else stats_por_jogo()
+tabela_pct, tentativas_pct = (pd.DataFrame(), pd.DataFrame()) if df.empty else tabela_porcentagens()
 
 def nome_bonito(col):
     mapa = {
@@ -632,6 +682,12 @@ def nome_bonito(col):
         "pct_passes": "% de Passes Certos",
         "pct_chutes": "% de Chutes no Gol",
         "pct_dribles": "% de Sucesso no Drible",
+        "ga": "G+A",
+        "ga_pre": "G+A+Pré",
+        "pct_conversao": "% de Conversão em Gol",
+        "pct_boas_chances": "% de Boas Chances Convertidas",
+        "pct_dribles_sofridos": "% de Dribles Sofridos",
+        "pct_posse": "% de Posse Ganha",
         "pct_defesas": "% de Defesas",
         "nota": "Nota Média",
         "Ataque": "Ataque",
@@ -641,4 +697,261 @@ def nome_bonito(col):
         "Drible": "Drible",
     }
     
-    return mapa.get(col, col)
+    return mapa.get(col, col)
+
+
+# =========================================================
+# CONSISTÊNCIA
+# =========================================================
+
+def consistencia(nome):
+    """Desvio padrão das notas do jogador nos jogos (menor = mais regular).
+    Vazio com menos de 2 jogos."""
+    notas = calcular_notas()
+    n = notas.loc[notas["nome_jogador"] == nome, "nota"]
+    return n.std() if len(n) >= 2 else float("nan")
+
+
+# =========================================================
+# SPLITS DO JOGADOR
+# =========================================================
+
+def splits_fase(nome):
+    """Médias por jogo em Grupos x Mata-Mata (Mata-Mata + Final).
+    Colunas: rotulo, grupos, mata, maior_melhor (None = sem destaque), fmt."""
+    notas = calcular_notas()
+    j = notas[notas["nome_jogador"] == nome]
+    recortes = {"grupos": j[j["fase"] == "Grupos"], "mata": j[j["fase"].isin(FASES_MATA)]}
+    goleiro = eh_goleiro(nome)
+
+    def valores(d):
+        if d.empty:
+            return None
+        pct = tabela_porcentagens(d)[0].iloc[0] * 100
+        return d, pct
+
+    # (rótulo, função(d, pct), maior_melhor, formato)
+    if goleiro:
+        metricas = [
+            ("Jogos",               lambda d, p: len(d), None, 0),
+            ("Nota",                lambda d, p: d["nota"].mean(), True, 2),
+            ("Defesas por jogo",    lambda d, p: d["defesas"].mean(), True, 2),
+            ("% de defesas",        lambda d, p: p["pct_defesas"], True, "pct"),
+            ("% de defesas difíceis", lambda d, p: p["pct_defesas_dificeis"], True, "pct"),
+            ("Passes por jogo",     lambda d, p: d["passes_totais"].mean(), True, 1),
+            ("% de passes certos",  lambda d, p: p["pct_passes"], True, "pct"),
+            ("Posse líquida por jogo", lambda d, p: (d["posse_ganha"] - d["posse_perdida"]).mean(), True, 2),
+        ]
+    else:
+        metricas = [
+            ("Jogos",               lambda d, p: len(d), None, 0),
+            ("Nota",                lambda d, p: d["nota"].mean(), True, 2),
+            ("Gols por jogo",       lambda d, p: d["gols"].mean(), True, 2),
+            ("Assistências por jogo", lambda d, p: d["assists"].mean(), True, 2),
+            ("G+A por jogo",        lambda d, p: d["ga"].mean(), True, 2),
+            ("Chutes por jogo",     lambda d, p: d["chutes_tentados"].mean(), True, 2),
+            ("Chances criadas por jogo", lambda d, p: d["chances_criadas"].mean(), True, 2),
+            ("Passes por jogo",     lambda d, p: d["passes_totais"].mean(), True, 1),
+            ("% de passes certos",  lambda d, p: p["pct_passes"], True, "pct"),
+            ("% de dribles certos", lambda d, p: p["pct_dribles"], True, "pct"),
+            ("Ações defensivas por jogo",
+             lambda d, p: (d["desarmes"] + d["interceptacoes"] + d["bloqueios"]).mean(), True, 2),
+            ("Posse líquida por jogo", lambda d, p: (d["posse_ganha"] - d["posse_perdida"]).mean(), True, 2),
+        ]
+
+    calculados = {k: valores(d) for k, d in recortes.items()}
+    linhas = []
+    for rotulo, funcao, maior_melhor, fmt in metricas:
+        linha = {"rotulo": rotulo, "maior_melhor": maior_melhor, "fmt": fmt}
+        for k, v in calculados.items():
+            linha[k] = float("nan") if v is None else funcao(*v)
+        linhas.append(linha)
+
+    return pd.DataFrame(linhas)
+
+
+def splits_adversario(nome):
+    """Jogos, nota média, gols e assistências do jogador contra cada time."""
+    notas = calcular_notas()
+    j = notas[notas["nome_jogador"] == nome].copy()
+    j["adversario"] = j["adversario"].fillna("?")
+
+    g = j.groupby("adversario").agg(
+        jogos=("id_jogo", "count"), nota=("nota", "mean"),
+        gols=("gols", "sum"), assists=("assists", "sum"),
+    )
+    g["ga"] = g["gols"] + g["assists"]
+
+    return g.sort_values(["jogos", "nota"], ascending=False).reset_index()
+
+
+INDICES_RADAR = ["Ataque", "Criação", "Passe", "Defesa", "Drible"]
+
+
+def evolucao_por_edicao(nome):
+    """Uma linha por edição. Os 5 índices são o percentil do jogador entre todos
+    os jogadores daquela edição (a mesma lógica do radar)."""
+    notas = calcular_notas()
+    j = notas[notas["nome_jogador"] == nome]
+    goleiro = eh_goleiro(nome)
+    linhas = []
+
+    for ed, g in j.groupby("edicao"):
+        linha = {"edicao": int(ed), "jogos": len(g), "nota": g["nota"].mean()}
+
+        if goleiro:
+            pct = tabela_porcentagens(g)[0].iloc[0] * 100
+            linha["defesas_jogo"] = g["defesas"].mean()
+            linha["pct_defesas"] = pct["pct_defesas"]
+        else:
+            linha["ga_jogo"] = g["ga"].mean()
+            perc = features_por_jogador(df[df["edicao"] == ed]).rank(pct=True) * 100
+            for indice in INDICES_RADAR:
+                linha[indice] = perc.loc[nome, indice] if nome in perc.index else float("nan")
+
+        linhas.append(linha)
+
+    return pd.DataFrame(linhas)
+
+
+# =========================================================
+# TIMES
+# =========================================================
+
+def partidas_por_time():
+    """Uma linha por (edição, jogo, time), com o placar."""
+    cols = ["edicao", "id_jogo", "jogo_num", "fase", "rodada", "time", "placar_time", "placar_adv"]
+    return df.drop_duplicates(["edicao", "id_jogo", "time"])[cols].reset_index(drop=True)
+
+
+def classificacao(fase=None):
+    """Tabela de pontos corridos (3/1/0). fase: None (todos), "grupos" ou "mata"."""
+    p = partidas_por_time()
+    if fase == "grupos":
+        p = p[p["fase"] == "Grupos"]
+    elif fase == "mata":
+        p = p[p["fase"].isin(FASES_MATA)]
+
+    p = p.assign(
+        V=(p["placar_time"] > p["placar_adv"]).astype(int),
+        E=(p["placar_time"] == p["placar_adv"]).astype(int),
+        D=(p["placar_time"] < p["placar_adv"]).astype(int),
+    )
+    t = p.groupby("time").agg(
+        J=("id_jogo", "count"), V=("V", "sum"), E=("E", "sum"), D=("D", "sum"),
+        GP=("placar_time", "sum"), GC=("placar_adv", "sum"),
+    )
+    t["SG"] = t["GP"] - t["GC"]
+    t["Pts"] = 3 * t["V"] + t["E"]
+
+    return t.sort_values(["Pts", "SG", "GP"], ascending=False).reset_index()
+
+
+def stats_coletivas():
+    """Média por jogo de cada time (soma dos jogadores do time em cada jogo).
+    Os gols vêm do placar."""
+    por_jogo = df.groupby(["edicao", "id_jogo", "time"]).agg(
+        gols=("placar_time", "first"), gols_sofridos=("placar_adv", "first"),
+        chutes=("chutes_tentados", "sum"), chutes_gol=("chutes_no_gol", "sum"),
+        passes=("passes_totais", "sum"), passes_certos=("passes_certos", "sum"),
+        desarmes=("desarmes", "sum"), posse_ganha=("posse_ganha", "sum"),
+    ).reset_index()
+
+    g = por_jogo.groupby("time")
+    medias_time = g[["gols", "gols_sofridos", "chutes", "chutes_gol",
+                     "passes", "desarmes", "posse_ganha"]].mean()
+    medias_time["pct_passes"] = g["passes_certos"].sum() / g["passes"].sum() * 100
+    medias_time.insert(0, "jogos", g.size())
+
+    return medias_time.reset_index()
+
+
+def elenco_time(time):
+    """Jogadores que atuaram pelo time (só os jogos pelo time): jogos, nota média, gols, assistências."""
+    notas = calcular_notas()
+    j = notas[notas["time"] == time]
+    g = j.groupby("nome_jogador")
+
+    elenco = pd.DataFrame({
+        "posicao": g["posicao"].agg(lambda s: s.dropna().mode().iloc[0] if s.notna().any() else "—"),
+        "edicoes": g["edicao"].agg(lambda s: ", ".join(f"{int(e)}ª" for e in sorted(s.unique()))),
+        "jogos": g.size(),
+        "nota": g["nota"].mean(),
+        "gols": g["gols"].sum(),
+        "assists": g["assists"].sum(),
+    })
+    elenco["ga"] = elenco["gols"] + elenco["assists"]
+
+    return elenco.sort_values("nota", ascending=False).reset_index()
+
+
+def lideres_time(time, min_jogos=2):
+    """Artilheiro, garçom e melhor nota do time (nome, valor); None se ninguém pontuou."""
+    e = elenco_time(time)
+    if e.empty:
+        return {"artilheiro": None, "garcom": None, "melhor_nota": None}
+
+    def lider(coluna, base):
+        base = base[base[coluna] > 0]
+        if base.empty:
+            return None
+        linha = base.sort_values(coluna, ascending=False).iloc[0]
+        return linha["nome_jogador"], linha[coluna]
+
+    # melhor nota: só quem jogou o mínimo de jogos (se ninguém, vale todo mundo)
+    elegiveis = e[e["jogos"] >= min_jogos]
+    return {
+        "artilheiro": lider("gols", e),
+        "garcom": lider("assists", e),
+        "melhor_nota": lider("nota", elegiveis if not elegiveis.empty else e),
+    }
+
+
+# =========================================================
+# PARTIDAS
+# =========================================================
+
+def lista_partidas():
+    """Uma linha por jogo (sem repetir o id_jogo), com o rótulo de label_jogo."""
+    u = df.sort_values(["edicao", "jogo_num"], kind="stable").drop_duplicates("id_jogo")
+    u = u.assign(label=u.apply(label_jogo, axis=1))
+    return u[["edicao", "id_jogo", "jogo_num", "fase", "rodada", "label"]].reset_index(drop=True)
+
+
+COLUNAS_COLETIVO = ["chutes_tentados", "chutes_no_gol", "boas_chances", "chances_criadas",
+                    "passes_totais", "passes_certos", "dribles", "desarmes", "interceptacoes",
+                    "bloqueios", "posse_ganha", "posse_perdida", "defesas"]
+
+
+def resumo_partida(id_jogo):
+    """Tudo de um jogo: times (na ordem do rótulo), placar, MVP, números coletivos e box score."""
+    j = calcular_notas()
+    j = j[j["id_jogo"] == id_jogo].copy()
+    if j.empty:
+        return None
+
+    times = list(dict.fromkeys(j["time"]))
+    placar = j.groupby("time")["placar_time"].first().to_dict()
+
+    coletivo = j.groupby("time")[COLUNAS_COLETIVO].sum().reindex(times)
+    coletivo["pct_passes"] = coletivo["passes_certos"] / coletivo["passes_totais"].replace(0, np.nan) * 100
+    coletivo.insert(0, "gols", [placar[t] for t in times])
+
+    box = j[["nome_jogador", "time", "posicao", "nota", "gols", "assists", "chutes_tentados",
+             "passes_certos", "passes_totais", "desarmes", "defesas"]].copy()
+    box["pct_passes"] = (box["passes_certos"] / box["passes_totais"].replace(0, np.nan) * 100)
+    box = box.sort_values("nota", ascending=False).reset_index(drop=True)
+
+    mvp = box.iloc[0]
+    return {
+        "id_jogo": id_jogo,
+        "edicao": int(j["edicao"].iloc[0]),
+        "jogo_num": int(j["jogo_num"].iloc[0]),
+        "fase": j["fase"].iloc[0],
+        "rodada": j["rodada"].iloc[0],
+        "times": times,
+        "placar": placar,
+        "mvp": {"nome": mvp["nome_jogador"], "time": mvp["time"], "nota": mvp["nota"]},
+        "coletivo": coletivo,
+        "box": box,
+    }
