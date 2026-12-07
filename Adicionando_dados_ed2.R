@@ -54,10 +54,10 @@ elencos <- data.frame(
   ),
   
   posicao = c(
-    "GOL", "Fixo", "Atacante", NA, NA, "Atacante", "Meia",       # Alfa
+    "GOL", "Fixo", "Atacante", "Meia", "Fixo", "Atacante", "Meia",   # Alfa
     "GOL", "Ala", "Meia", "Fixo", "Meia", "Atacante", "Meia",    # Bravo
-    "GOL", "Pivô", "Fixo", "Fixo", "Fixo", "Meia", "Fixo",       # Charlie
-    "GOL", "Ala", "Meia", "Ala", "Fixo", NA, NA                  # Delta
+    "GOL", "Pivô", "Fixo", "Meia", "Fixo", "Meia", "Fixo",       # Charlie
+    "GOL", "Meia", "Atacante", "Meia", "Fixo", "Fixo", "Fixo"    # Delta
   ),
   
   stringsAsFactors = FALSE
@@ -296,36 +296,36 @@ adicionar_jogo(novo_jogo)
 
 novo_jogo <- data.frame(
   edicao = edicao_atual,
-  id_jogo = NA,          # <- numero do jogo
+  id_jogo = 12,          # <- numero do jogo
   fase = "Grupos",       # <- "Grupos", "Mata-Mata" ou "Final"
-  rodada = NA,           # <- 1, 2, 3, 4 ou 5
-  placar_time = NA,      # <- gols do Charlie
-  placar_adv = NA,       # <- gols do adversario
+  rodada = 1,           # <- 1, 2, 3, 4 ou 5
+  placar_time = 0,      # <- gols do Charlie
+  placar_adv = 10,       # <- gols do adversario
   time = "Charlie",
   
   id_jogador   = elencos$id_jogador[elencos$time == "Charlie"],
   nome_jogador = elencos$nome_jogador[elencos$time == "Charlie"],
   posicao      = elencos$posicao[elencos$time == "Charlie"],
-  passes_totais = c(0, 0, 0, 0, 0, 0, 0),
-  passes_certos = c(0, 0, 0, 0, 0, 0, 0),
-  chances_criadas = c(0, 0, 0, 0, 0, 0, 0),
-  desarmes = c(0, 0, 0, 0, 0, 0, 0),
-  interceptacoes = c(0, 0, 0, 0, 0, 0, 0),
-  bloqueios = c(0, 0, 0, 0, 0, 0, 0),
-  posse_ganha = c(0, 0, 0, 0, 0, 0, 0),
-  posse_perdida = c(0, 0, 0, 0, 0, 0, 0),
-  tentativas_defesa = c(0, 0, 0, 0, 0, 0, 0),
-  defesas = c(0, 0, 0, 0, 0, 0, 0),
-  tentativas_defesas_dificies = c(0, 0, 0, 0, 0, 0, 0),
-  defesas_dificies = c(0, 0, 0, 0, 0, 0, 0),
-  chutes_tentados = c(0, 0, 0, 0, 0, 0, 0),
-  chutes_no_gol = c(0, 0, 0, 0, 0, 0, 0),
-  boas_chances = c(0, 0, 0, 0, 0, 0, 0),
+  passes_totais = c(30, 20, 18, 13, 33, 13, 10),
+  passes_certos = c(25, 14, 13, 9, 25, 11, 9),
+  chances_criadas = c(1, 1, 1, 0, 2, 0, 0),
+  desarmes = c(0, 1, 0, 1, 2, 0, 1),
+  interceptacoes = c(1, 1, 4, 1, 0, 0, 0),
+  bloqueios = c(2, 3, 2, 7, 3, 5, 7),
+  posse_ganha = c(2, 3, 4, 4, 5, 3, 4),
+  posse_perdida = c(4, 13, 6, 3, 7, 3, 1),
+  tentativas_defesa = c(13, 0, 0, 0, 0, 0, 0),
+  defesas = c(9, 0, 0, 0, 0, 0, 0),
+  tentativas_defesas_dificies = c(8, 0, 0, 0, 0, 0, 0),
+  defesas_dificies = c(4, 0, 0, 0, 0, 0, 0),
+  chutes_tentados = c(0, 6, 5, 2, 10, 2, 0),
+  chutes_no_gol = c(0, 3, 1, 0, 5, 1, 0),
+  boas_chances = c(0, 2, 2, 1, 2, 1, 0),
   boas_chances_convertidas = c(0, 0, 0, 0, 0, 0, 0),
-  dribles_tentados = c(0, 0, 0, 0, 0, 0, 0),
-  dribles = c(0, 0, 0, 0, 0, 0, 0),
-  dribles_sofridos_tentados = c(0, 0, 0, 0, 0, 0, 0),
-  dribles_sofridos = c(0, 0, 0, 0, 0, 0, 0),
+  dribles_tentados = c(0, 8, 1, 1, 1, 0, 0),
+  dribles = c(0, 3, 0, 1, 0, 0, 0),
+  dribles_sofridos_tentados = c(0, 3, 7, 6, 3, 3, 4),
+  dribles_sofridos = c(0, 2, 7, 3, 1, 3, 2),
   gols = c(0, 0, 0, 0, 0, 0, 0),
   assists = c(0, 0, 0, 0, 0, 0, 0),
   pre_ast = c(0, 0, 0, 0, 0, 0, 0),
@@ -342,43 +342,44 @@ adicionar_jogo(novo_jogo)
 
 novo_jogo <- data.frame(
   edicao = edicao_atual,
-  id_jogo = NA,          # <- numero do jogo
+  id_jogo = 12,          # <- numero do jogo
   fase = "Grupos",       # <- "Grupos", "Mata-Mata" ou "Final"
-  rodada = NA,           # <- 1, 2, 3, 4 ou 5
-  placar_time = NA,      # <- gols do Delta
-  placar_adv = NA,       # <- gols do adversario
+  rodada = 1,            # <- 1, 2, 3, 4 ou 5
+  placar_time = 10,      # <- gols do Delta
+  placar_adv = 0,        # <- gols do adversario
   time = "Delta",
   
   id_jogador   = elencos$id_jogador[elencos$time == "Delta"],
   nome_jogador = elencos$nome_jogador[elencos$time == "Delta"],
   posicao      = elencos$posicao[elencos$time == "Delta"],
-  passes_totais = c(0, 0, 0, 0, 0, 0, 0),
-  passes_certos = c(0, 0, 0, 0, 0, 0, 0),
-  chances_criadas = c(0, 0, 0, 0, 0, 0, 0),
-  desarmes = c(0, 0, 0, 0, 0, 0, 0),
-  interceptacoes = c(0, 0, 0, 0, 0, 0, 0),
-  bloqueios = c(0, 0, 0, 0, 0, 0, 0),
-  posse_ganha = c(0, 0, 0, 0, 0, 0, 0),
-  posse_perdida = c(0, 0, 0, 0, 0, 0, 0),
-  tentativas_defesa = c(0, 0, 0, 0, 0, 0, 0),
-  defesas = c(0, 0, 0, 0, 0, 0, 0),
-  tentativas_defesas_dificies = c(0, 0, 0, 0, 0, 0, 0),
-  defesas_dificies = c(0, 0, 0, 0, 0, 0, 0),
-  chutes_tentados = c(0, 0, 0, 0, 0, 0, 0),
-  chutes_no_gol = c(0, 0, 0, 0, 0, 0, 0),
-  boas_chances = c(0, 0, 0, 0, 0, 0, 0),
-  boas_chances_convertidas = c(0, 0, 0, 0, 0, 0, 0),
-  dribles_tentados = c(0, 0, 0, 0, 0, 0, 0),
-  dribles = c(0, 0, 0, 0, 0, 0, 0),
-  dribles_sofridos_tentados = c(0, 0, 0, 0, 0, 0, 0),
-  dribles_sofridos = c(0, 0, 0, 0, 0, 0, 0),
-  gols = c(0, 0, 0, 0, 0, 0, 0),
-  assists = c(0, 0, 0, 0, 0, 0, 0),
+  passes_totais = c(34, 22, 15, 30, 22, 15, 11),
+  passes_certos = c(28, 18, 13, 26, 20, 9, 9),
+  chances_criadas = c(0, 1, 4, 2, 1, 0, 0),
+  desarmes = c(0, 1, 0, 3, 6, 1, 0),
+  interceptacoes = c(1, 3, 1, 3, 5, 1, 2),
+  bloqueios = c(1, 8, 4, 5, 5, 4, 5),
+  posse_ganha = c(2, 8, 3, 7, 9, 5, 2),
+  posse_perdida = c(4, 2, 5, 5, 2, 9, 2),
+  tentativas_defesa = c(10, 0, 0, 0, 0, 0, 0),
+  defesas = c(10, 0, 0, 0, 0, 0, 0),
+  tentativas_defesas_dificies = c(6, 0, 0, 0, 0, 0, 0),
+  defesas_dificies = c(6, 0, 0, 0, 0, 0, 0),
+  chutes_tentados = c(0, 5, 8, 9, 1, 6, 2),
+  chutes_no_gol = c(0, 1, 7, 7, 1, 3, 2),
+  boas_chances = c(0, 1, 5, 0, 0, 2, 1),
+  boas_chances_convertidas = c(0, 0, 2, 0, 0, 0, 1),
+  dribles_tentados = c(0, 1, 8, 6, 3, 12, 0),
+  dribles = c(0, 1, 6, 4, 3, 7, 0),
+  dribles_sofridos_tentados = c(0, 5, 0, 0, 3, 0, 2),
+  dribles_sofridos = c(0, 3, 0, 0, 0, 0, 1),
+  gols = c(0, 0, 3, 4, 0, 2, 1),
+  assists = c(0, 1, 3, 3, 0, 0, 0),
   pre_ast = c(0, 0, 0, 0, 0, 0, 0),
   stringsAsFactors = FALSE
 )
 
 adicionar_jogo(novo_jogo)
+
 
 # =========================================================
 # DEPOIS DE LANCAR OS JOGOS

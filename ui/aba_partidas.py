@@ -1,0 +1,82 @@
+"""Aba Partidas: resumo de um jogo (placar, MVP, números coletivos e box score)."""
+
+import pandas as pd
+import streamlit as st
+
+from .componentes import chip_time, html, tabela_vs
+from .config import COR_NOTA
+
+
+# =========================================================
+# ABA - PARTIDAS
+# =========================================================
+
+COLETIVO_PARTIDA = [
+    ("gols", "Gols", True, 0), ("chutes_tentados", "Chutes", True, 0),
+    ("chutes_no_gol", "Chutes no gol", True, 0), ("boas_chances", "Boas chances", True, 0),
+    ("chances_criadas", "Chances criadas", True, 0), ("passes_totais", "Passes", True, 0),
+    ("pct_passes", "% de passes certos", True, "pct"), ("dribles", "Dribles certos", True, 0),
+    ("desarmes", "Desarmes", True, 0), ("interceptacoes", "Interceptações", True, 0),
+    ("bloqueios", "Bloqueios", True, 0), ("posse_ganha", "Posse ganha", True, 0),
+    ("posse_perdida", "Posse perdida", False, 0), ("defesas", "Defesas do goleiro", True, 0),
+]
+
+
+def aba_partidas(B):
+    partidas = B.lista_partidas()
+    rotulos = dict(zip(partidas["id_jogo"], partidas["label"]))
+
+    id_jogo = st.selectbox("Escolha a partida", list(partidas["id_jogo"]),
+                           format_func=lambda i: rotulos[i])
+    r = B.resumo_partida(id_jogo)
+
+    if r is None:
+        st.info("Partida sem dados.")
+        return
+
+    ta = r["times"][0]
+    tb = r["times"][1] if len(r["times"]) > 1 else None
+    gols_b = r["placar"][tb] if tb else "?"
+    mvp = r["mvp"]
+    cor = COR_NOTA[B.cor_nota(mvp["nota"])]
+
+    # ---------- cabeçalho ----------
+    html(f"""
+    <div class='nl-hero'>
+      <div>
+        <div class='nome'>{chip_time(ta)} {r['placar'][ta]} × {gols_b} {chip_time(tb) if tb else ''}</div>
+        <div class='meta'><span class='nl-chip'>{r['fase']}</span>
+          <span class='nl-chip'>Rodada {r['rodada']}</span>
+          <span class='nl-chip'>{r['edicao']}ª edição · jogo {r['jogo_num']}</span></div>
+        <div class='selo'>⭐ MVP: <b>{mvp['nome']}</b> {chip_time(mvp['time'])}</div>
+      </div>
+      <div class='nl-nota'>
+        <div class='valor' style='color:{cor}'>{mvp['nota']:.2f}</div>
+        <div class='rotulo'>NOTA DO MVP</div>
+      </div>
+    </div>
+    """)
+
+    # ---------- comparativo coletivo ----------
+    st.markdown("##### ⚔️ Números coletivos")
+    if tb is None:
+        st.info(f"Só os dados do {ta} foram lançados para este jogo.")
+    else:
+        c = r["coletivo"]
+        linhas = [(rot, c.loc[ta, col], c.loc[tb, col], maior, fmt)
+                  for col, rot, maior, fmt in COLETIVO_PARTIDA]
+        v = tabela_vs(chip_time(ta), chip_time(tb), linhas)
+        st.caption(f"{ta} vence em {v[0]} números · {tb} vence em {v[1]} · empates: {v[2]}")
+
+    # ---------- box score ----------
+    st.markdown("##### 📋 Box score (por nota)")
+    box = r["box"]
+    tabela_box = pd.DataFrame({
+        "Jogador": box["nome_jogador"], "Time": box["time"],
+        "Pos.": box["posicao"].fillna("—"), "Nota": box["nota"].round(2),
+        "Gols": box["gols"], "Assist.": box["assists"], "Chutes": box["chutes_tentados"],
+        "% Passes": box["pct_passes"].round(1), "Desarmes": box["desarmes"],
+        "Defesas": [d if B.eh_goleiro(n) else None
+                    for n, d in zip(box["nome_jogador"], box["defesas"])],
+    })
+    st.dataframe(tabela_box, hide_index=True)

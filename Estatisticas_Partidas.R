@@ -33,7 +33,10 @@ estatisticas_time <- aggregate(
   na.rm = TRUE
 )
 
+
 # Adiciona o placar do jogo (um valor por edicao + id_jogo + time)
+# nao precisa mexer
+
 placar <- unique(estatisticas_jogos[, c("edicao", "id_jogo", "time", "placar_time", "placar_adv")])
 estatisticas_time <- merge(estatisticas_time, placar, by = c("edicao", "id_jogo", "time"))
 
@@ -63,4 +66,4 @@ View(estatisticas_time)
 # --------- Exportar para csv ---------
 # Ajuste o caminho abaixo conforme seu computador
 # caminho <- file.path("C:", "Arquivos Rapha", "Futebol", "Nolarm", "estatisticas_por_time.csv")
-# write.csv(estatisticas_time, caminho, row.names = FALSE)
+# write.csv(estatisticas_time, caminho, row.names = FALSE)

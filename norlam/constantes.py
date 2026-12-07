@@ -1,0 +1,34 @@
+"""Constantes do domínio (porcentagens, fases, índices do radar...)."""
+
+# participações em gol (colunas derivadas)
+PARTICIPACOES = ["ga", "ga_pre"]
+
+
+FASES_MATA = ["Mata-Mata", "Final"]   # o mata-mata inclui a final
+
+
+# ---------------------------------------------------------
+# PORCENTAGENS
+# chave: (estatística que "deu certo", [estatísticas que formam o total])
+# A porcentagem é sempre soma dos acertos / soma das tentativas
+# (e não a média das porcentagens de cada jogo).
+# ---------------------------------------------------------
+PORCENTAGENS = {
+    "pct_passes":           ("passes_certos",           ["passes_totais"]),
+    "pct_chutes":           ("chutes_no_gol",           ["chutes_tentados"]),
+    "pct_conversao":        ("gols",                    ["chutes_tentados"]),
+    "pct_boas_chances":     ("boas_chances_convertidas", ["boas_chances"]),
+    "pct_dribles":          ("dribles",                 ["dribles_tentados"]),
+    "pct_dribles_sofridos": ("dribles_sofridos",        ["dribles_sofridos_tentados"]),
+    "pct_posse":            ("posse_ganha",             ["posse_ganha", "posse_perdida"]),
+    "pct_defesas":          ("defesas",                 ["tentativas_defesa"]),
+    "pct_defesas_dificeis": ("defesas_dificies",        ["tentativas_defesas_dificies"]),
+}
+
+
+INDICES_RADAR = ["Ataque", "Criação", "Passe", "Defesa", "Drible"]
+
+
+COLUNAS_COLETIVO = ["chutes_tentados", "chutes_no_gol", "boas_chances", "chances_criadas",
+                    "passes_totais", "passes_certos", "dribles", "desarmes", "interceptacoes",
+                    "bloqueios", "posse_ganha", "posse_perdida", "defesas"]

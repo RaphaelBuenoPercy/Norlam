@@ -1,0 +1,217 @@
+"""Peças visuais reutilizadas pelas abas (cartões, chips, tabelas lado a lado, gráficos)."""
+
+import pandas as pd
+import streamlit as st
+
+from .config import CORES_CHIP, COR_NOTA, MENOR_MELHOR, PCT_CARTAO
+
+
+def html(txt):
+    """Renderiza HTML. As linhas são coladas para o markdown não tratar
+    texto indentado como bloco de código."""
+    st.markdown("".join(linha.strip() for linha in txt.splitlines()),
+                unsafe_allow_html=True)
+
+
+# =========================================================
+# FUNÇÕES DE APOIO (visual)
+# =========================================================
+
+def time_do(B, jogador):
+    # juntando edições, é o time da edição mais recente do jogador
+    return B.mapa_times.get(jogador, "").capitalize()
+
+
+def chip_time(nome_time, rotulo=None):
+    fundo, texto = CORES_CHIP.get(nome_time, ("#555555", "#FFFFFF"))
+    return (f"<span class='nl-chip' style='background:{fundo};color:{texto}'>"
+            f"{rotulo or nome_time or '—'}</span>")
+
+
+def chips_times(B, jogador):
+    # juntando edições, mostra o time de cada edição (ex.: 1ª ed · Bravo, 2ª ed · Delta)
+    historico = B.historico_times.get(jogador, [])
+    if B.MULTI and historico:
+        return "".join(chip_time(t, f"{e}ª ed · {t}") for e, t in historico)
+    return chip_time(time_do(B, jogador))
+
+
+def posicao_do(B, jogador):
+    pos = B.get_jogador(jogador)["posicao"].dropna()
+    return pos.mode().iloc[0] if not pos.empty else "sem posição"
+
+
+def rotulo_jogador(B, jogador):
+    return f"🧤 {jogador}" if B.eh_goleiro(jogador) else jogador
+
+
+def hero(B, jogador, mini=False):
+    nota = B.nota_media(jogador)
+    cor = COR_NOTA[B.cor_nota(nota)]
+    badge = B.badge_jogador(jogador)
+    selo = B.badge_formatado(badge) if badge else ""
+    n_jogos = len(B.get_jogador(jogador))
+    icone = "🧤" if B.eh_goleiro(jogador) else "⚽"
+    classe = "nl-hero nl-hero-mini" if mini else "nl-hero"
+    cons = B.consistencia(jogador)
+    chip_cons = (f"<span class='nl-chip' title='Desvio padrão das notas por jogo (menor = mais regular)'>"
+                 f"Consistência ±{cons:.2f}</span>" if pd.notna(cons) else "")
+
+    html(f"""
+    <div class='{classe}'>
+      <div>
+        <div class='nome'>{icone} {jogador}</div>
+        <div class='meta'>{chips_times(B, jogador)}
+          <span class='nl-chip'>{posicao_do(B, jogador)}</span>
+          <span class='nl-chip'>{n_jogos} jogos</span>{chip_cons}</div>
+        <div class='selo'>{selo}</div>
+      </div>
+      <div class='nl-nota'>
+        <div class='valor' style='color:{cor}'>{nota:.2f}</div>
+        <div class='rotulo'>NOTA MÉDIA</div>
+      </div>
+    </div>
+    """)
+
+
+def grid_cards(itens):
+    """itens: lista de dicts com rotulo, valor, sub e, se houver, pct e extra"""
+    cards = ""
+    for it in itens:
+        pct = f"<div class='pct'>{it['pct']}</div>" if it.get("pct") else ""
+        cards += (f"<div class='nl-card'><div class='rotulo'>{it['rotulo']}</div>"
+                  f"<div class='valor'>{it['valor']}</div>{pct}"
+                  f"<div class='sub'>{it.get('sub', '')}</div>{it.get('extra', '')}</div>")
+    html(f"<div class='nl-grid'>{cards}</div>")
+
+
+def texto_pct(coluna, valor):
+    """valor entre 0 e 1 (ou vazio) -> '80.5% de acerto'"""
+    if coluna not in PCT_CARTAO:
+        return ""
+    legenda = PCT_CARTAO[coluna][1]
+    if pd.isna(valor):
+        return "— sem tentativas"
+    return f"{valor * 100:.1f}% {legenda}"
+
+
+def barra(rotulo, valor):
+    valor = 0 if pd.isna(valor) else min(max(float(valor), 0), 1)
+    html(f"""
+    <div class='nl-bar'>
+      <div class='topo'><span>{rotulo}</span><b>{valor * 100:.1f}%</b></div>
+      <div class='trilho'><div class='preench' style='width:{valor * 100:.1f}%'></div></div>
+    </div>
+    """)
+
+
+def estilo_grafico(fig, altura=450):
+    fig.update_layout(
+        template="plotly_dark",
+        paper_bgcolor="#1A1F2B",
+        plot_bgcolor="#1A1F2B",
+        height=altura,
+        margin=dict(l=20, r=20, t=50, b=20),
+        font=dict(size=13, color="white"),
+    )
+    return fig
+
+
+# ---------- posição do jogador em cada estatística ----------
+
+def pools_ranking(B, jogador):
+    """Quem entra na comparação: jogadores da mesma função (linha ou goleiro),
+    no campeonato todo e só no time do jogador."""
+    goleiro = B.eh_goleiro(jogador)
+    campeonato = [p for p in B.stats.index if B.eh_goleiro(p) == goleiro]
+    meu_time = B.mapa_times.get(jogador)
+    do_time = [p for p in campeonato if B.mapa_times.get(p) == meu_time]
+    return campeonato, do_time
+
+
+def _classe_rank(posicao):
+    return "ouro" if posicao == 1 else "top" if posicao <= 3 else ""
+
+
+def pilulas_rank(B, jogador, coluna, pool_camp, pool_time):
+    """🌍 posição no campeonato e 👥 posição no time (pela média por jogo)."""
+    serie = B.stats[coluna]
+    menos_melhor = coluna in MENOR_MELHOR
+
+    # quem tem zero numa estatística de "mais é melhor" fica sem posição
+    if not menos_melhor and serie[jogador] == 0:
+        return ""
+
+    def posicao(pool):
+        return int(serie[pool].rank(method="min", ascending=menos_melhor)[jogador])
+
+    onde = "no geral (todas as edições)" if B.MULTI else "no campeonato"
+    dica = " (aqui, menos é melhor)" if menos_melhor else ""
+
+    rc = posicao(pool_camp)
+    saida = (f"<span class='nl-rk {_classe_rank(rc)}' "
+             f"title='{rc}º {onde}, entre {len(pool_camp)} jogadores{dica}'>"
+             f"🌍 #{rc}<small>/{len(pool_camp)}</small></span>")
+
+    # com um só jogador no time (ex.: o goleiro) não há o que comparar
+    if len(pool_time) > 1:
+        rt = posicao(pool_time)
+        qual = "no time atual" if B.MULTI else "no time"
+        saida += (f"<span class='nl-rk {_classe_rank(rt)}' "
+                  f"title='{rt}º {qual}, entre {len(pool_time)} jogadores{dica}'>"
+                  f"👥 #{rt}<small>/{len(pool_time)}</small></span>")
+
+    return f"<div class='nl-rk-linha'>{saida}</div>"
+
+
+# =========================================================
+# ABA 2 - COMPARAR
+# =========================================================
+
+def tabela_vs(cab_a, cab_b, linhas):
+    """Tabela lado a lado (A | métrica | B).
+    linhas: (rótulo, a, b, maior_melhor, formato) ou um texto (título de seção).
+    maior_melhor None = sem destaque; formato = casas decimais ou "pct".
+    Devolve [vitórias de A, vitórias de B, empates]."""
+
+    def formatar(v, formato):
+        if pd.isna(v):
+            return "—"
+        return f"{v:.1f}%" if formato == "pct" else f"{v:.{formato}f}"
+
+    vitorias = [0, 0, 0]
+    corpo = ""
+
+    for linha in linhas:
+        if isinstance(linha, str):
+            corpo += f"<tr class='sec'><td colspan='3'>{linha}</td></tr>"
+            continue
+
+        rotulo, a, b, maior_melhor, formato = linha
+        cls_a = cls_b = ""
+
+        if maior_melhor is not None and not (pd.isna(a) or pd.isna(b)):  # sem dado: ninguém "vence"
+            if a == b:
+                vitorias[2] += 1
+            elif (a > b) == maior_melhor:
+                cls_a = "venc"
+                vitorias[0] += 1
+            else:
+                cls_b = "venc"
+                vitorias[1] += 1
+
+        corpo += (
+            f"<tr><td class='{cls_a}'>{formatar(a, formato)}</td>"
+            f"<td class='rot'>{rotulo}</td>"
+            f"<td class='{cls_b}'>{formatar(b, formato)}</td></tr>"
+        )
+
+    cabecalho = f"<tr class='head'><td>{cab_a}</td><td></td><td>{cab_b}</td></tr>"
+    html(f"<table class='nl-vs'>{cabecalho}{corpo}</table>")
+
+    return vitorias
+
+
+def lista_jogadores(B):
+    """Nomes dos jogadores do escopo, em ordem alfabética."""
+    return sorted(B.df["nome_jogador"].unique(), key=str.lower)

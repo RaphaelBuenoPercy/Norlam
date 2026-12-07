@@ -7,8 +7,9 @@
 # Edicao em uso (definida no Criacao_base_de_dados.R)
 if (!exists("edicao_atual")) edicao_atual <- 2
 
-# Pasta onde ficam os csv (ajuste se mudar de computador)
-pasta_dados <- file.path("C:", "Arquivos Rapha", "Futebol", "Norlam")
+# Pasta onde ficam os csv: uma subpasta por edicao (csvs/1, csvs/2...)
+# (ajuste se mudar de computador; o app em Python le dessa mesma pasta)
+pasta_csvs <- file.path("C:", "Arquivos Rapha", "Futebol", "Norlam", "csvs")
 
 # ---------------------------------------------------------
 # EXCLUIR DUPLICATAS
@@ -42,13 +43,16 @@ estatisticas_jogos <- estatisticas_jogos[
 
 # ---------------------------------------------------------
 # EXPORTAR OS CSV DA EDICAO ATUAL
-# Gera dados_ed2.csv e dados_times_ed2.csv (o numero e a edicao).
-# Os arquivos da 1a edicao (dados.csv e dados_times.csv) nao sao mexidos.
+# Gera csvs/<edicao>/dados.csv e csvs/<edicao>/dados_times.csv
+# (ex.: csvs/2/dados.csv). As pastas das outras edicoes nao sao mexidas.
 # Antes, rode o Estatisticas_Partidas.R para criar estatisticas_time.
 # ---------------------------------------------------------
 
-caminho_jogadores <- file.path(pasta_dados, paste0("dados_ed", edicao_atual, ".csv"))
-caminho_times     <- file.path(pasta_dados, paste0("dados_times_ed", edicao_atual, ".csv"))
+pasta_edicao <- file.path(pasta_csvs, edicao_atual)
+dir.create(pasta_edicao, recursive = TRUE, showWarnings = FALSE)
+
+caminho_jogadores <- file.path(pasta_edicao, "dados.csv")
+caminho_times     <- file.path(pasta_edicao, "dados_times.csv")
 
 write.csv(subset(estatisticas_jogos, edicao == edicao_atual),
           caminho_jogadores, row.names = FALSE)
@@ -71,6 +75,6 @@ carregar_base <- function(arquivo, edicao) {
 
 # Juntar as duas edicoes para comparar (use este data frame no lugar de
 # estatisticas_jogos; as funcoes de grafico/analise filtram pela edicao):
-# base_ed1 <- carregar_base(file.path(pasta_dados, "dados.csv"), 1)
-# base_ed2 <- carregar_base(file.path(pasta_dados, "dados_ed2.csv"), 2)
+# base_ed1 <- carregar_base(file.path(pasta_csvs, 1, "dados.csv"), 1)
+# base_ed2 <- carregar_base(file.path(pasta_csvs, 2, "dados.csv"), 2)
 # estatisticas_todas <- rbind(base_ed1, base_ed2[, names(base_ed1)])

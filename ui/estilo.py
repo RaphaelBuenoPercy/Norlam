@@ -1,0 +1,69 @@
+"""Estilo (CSS) da interface: classes .nl-*."""
+
+CSS = """
+<style>
+.block-container { padding-top: 2.2rem; max-width: 1250px; }
+
+.nl-hero { display:flex; align-items:center; gap:1.2rem; padding:1.2rem 1.5rem;
+  border-radius:18px; border:1px solid rgba(128,128,128,.28);
+  background: linear-gradient(135deg, rgba(76,139,245,.20), rgba(128,128,128,.06));
+  margin-bottom:1rem; }
+.nl-hero .nome { font-size:2rem; font-weight:800; line-height:1.1; }
+.nl-hero .meta { margin-top:.5rem; }
+.nl-hero .selo { margin-top:.55rem; font-size:1.05rem; }
+.nl-hero-mini { padding:.9rem 1.1rem; }
+.nl-hero-mini .nome { font-size:1.4rem; }
+.nl-nota { margin-left:auto; text-align:center; min-width:110px; }
+.nl-nota .valor { font-size:2.6rem; font-weight:800; line-height:1; }
+.nl-nota .rotulo { font-size:.7rem; letter-spacing:.08em; opacity:.7; margin-top:.3rem; }
+
+.nl-chip { display:inline-block; padding:.12rem .65rem; margin-right:.4rem;
+  border-radius:999px; font-size:.78rem; font-weight:600;
+  border:1px solid rgba(128,128,128,.45); }
+
+.nl-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
+  gap:.7rem; margin:.3rem 0 1.3rem; }
+.nl-card { padding:.75rem .95rem; border-radius:14px;
+  background:rgba(128,128,128,.10); border:1px solid rgba(128,128,128,.20); }
+.nl-card .rotulo { font-size:.74rem; opacity:.75; }
+.nl-card .valor { font-size:1.65rem; font-weight:700; line-height:1.25; }
+.nl-card .pct { font-size:.8rem; font-weight:600; color:#4C8BF5; margin-top:-.1rem; }
+.nl-card .sub { font-size:.72rem; opacity:.6; }
+
+.nl-rk-linha { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.45rem; }
+.nl-rk { font-size:.72rem; padding:.04rem .48rem; border-radius:999px; white-space:nowrap;
+  border:1px solid rgba(128,128,128,.35); background:rgba(128,128,128,.12); }
+.nl-rk small { opacity:.6; }
+.nl-rk.top { border-color:rgba(241,196,15,.7); }
+.nl-rk.ouro { background:#f1c40f; border-color:#f1c40f; color:#111; font-weight:700; }
+.nl-rk.ouro small { opacity:.75; }
+
+.nl-bar { margin:.15rem 0 1rem; }
+.nl-bar .topo { display:flex; justify-content:space-between; font-size:.88rem; margin-bottom:.25rem; }
+.nl-bar .trilho { height:9px; border-radius:99px; background:rgba(128,128,128,.22); overflow:hidden; }
+.nl-bar .preench { height:100%; border-radius:99px; background:#4C8BF5; }
+
+.nl-rank { padding:.9rem 1rem; border-radius:14px;
+  background:rgba(128,128,128,.10); border:1px solid rgba(128,128,128,.20); height:100%; }
+.nl-rank .titulo { font-weight:700; margin-bottom:.5rem; }
+.nl-rank .linha { display:flex; justify-content:space-between; gap:.6rem;
+  padding:.22rem 0; font-size:.92rem; border-bottom:1px solid rgba(128,128,128,.12); }
+.nl-rank .linha:last-child { border-bottom:none; }
+.nl-dot { display:inline-block; width:.6rem; height:.6rem; border-radius:50%;
+  margin-right:.4rem; border:1px solid rgba(255,255,255,.55); }
+
+.nl-vs { width:100%; border-collapse:collapse; text-align:center; font-size:.95rem; }
+.nl-vs td { padding:.38rem .4rem; border-bottom:1px solid rgba(128,128,128,.15); }
+.nl-vs .rot { opacity:.75; font-size:.82rem; }
+.nl-vs .venc { color:#2ecc71; font-weight:800; }
+.nl-vs .sec td { font-size:.72rem; letter-spacing:.08em; opacity:.6; padding-top:.8rem; text-align:left; }
+.nl-tab { width:100%; border-collapse:collapse; font-size:.93rem; }
+.nl-tab th { text-align:center; font-size:.72rem; letter-spacing:.06em; opacity:.65;
+  padding:.4rem; border-bottom:2px solid rgba(128,128,128,.35); }
+.nl-tab td { text-align:center; padding:.42rem .4rem; border-bottom:1px solid rgba(128,128,128,.15); }
+.nl-tab .esq { text-align:left; }
+.nl-tab .venc { color:#2ecc71; font-weight:800; }
+.nl-tab tr.lider td { background:rgba(241,196,15,.10); }
+.nl-vs .head td { font-weight:700; border-bottom:2px solid rgba(128,128,128,.35); }
+</style>
+"""

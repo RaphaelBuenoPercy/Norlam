@@ -1,0 +1,15 @@
+"edicao","id_jogo","fase","rodada","placar_time","placar_adv","time","id_jogador","nome_jogador","posicao","passes_totais","passes_certos","chances_criadas","desarmes","interceptacoes","bloqueios","posse_ganha","posse_perdida","tentativas_defesa","defesas","tentativas_defesas_dificies","defesas_dificies","chutes_tentados","chutes_no_gol","boas_chances","boas_chances_convertidas","dribles_tentados","dribles","dribles_sofridos_tentados","dribles_sofridos","gols","assists","pre_ast"
+2,12,"Grupos",1,0,10,"Charlie",34,"Rafa Rio","GOL",30,25,1,0,1,2,2,4,13,9,8,4,0,0,0,0,0,0,0,0,0,0,0
+2,12,"Grupos",1,0,10,"Charlie",27,"Bezin","Pivô",20,14,1,1,1,3,3,13,0,0,0,0,6,3,2,0,8,3,3,2,0,0,0
+2,12,"Grupos",1,0,10,"Charlie",24,"Arnaldo","Fixo",18,13,1,0,4,2,4,6,0,0,0,0,5,1,2,0,1,0,7,7,0,0,0
+2,12,"Grupos",1,0,10,"Charlie",11,"Artur","Meia",13,9,0,1,1,7,4,3,0,0,0,0,2,0,1,0,1,1,6,3,0,0,0
+2,12,"Grupos",1,0,10,"Charlie",23,"Gabigol","Fixo",33,25,2,2,0,3,5,7,0,0,0,0,10,5,2,0,1,0,3,1,0,0,0
+2,12,"Grupos",1,0,10,"Charlie",26,"Jeffinho","Meia",13,11,0,0,0,5,3,3,0,0,0,0,2,1,1,0,0,0,3,3,0,0,0
+2,12,"Grupos",1,0,10,"Charlie",10,"Granja","Fixo",10,9,0,1,0,7,4,1,0,0,0,0,0,0,0,0,0,0,4,2,0,0,0
+2,12,"Grupos",1,10,0,"Delta",8,"Alan","GOL",34,28,0,0,1,1,2,4,10,10,6,6,0,0,0,0,0,0,0,0,0,0,0
+2,12,"Grupos",1,10,0,"Delta",4,"Renan Delgado","Neia",22,18,1,1,3,8,8,2,0,0,0,0,5,1,1,0,1,1,5,3,0,1,0
+2,12,"Grupos",1,10,0,"Delta",2,"Percy","Atacante",15,13,4,0,1,4,3,5,0,0,0,0,8,7,5,2,8,6,0,0,3,3,0
+2,12,"Grupos",1,10,0,"Delta",17,"Bebrabo","Meia",30,26,2,3,3,5,7,5,0,0,0,0,9,7,0,0,6,4,0,0,4,3,0
+2,12,"Grupos",1,10,0,"Delta",3,"Eduardo","Fixo",22,20,1,6,5,5,9,2,0,0,0,0,1,1,0,0,3,3,3,0,0,0,0
+2,12,"Grupos",1,10,0,"Delta",22,"Fernando","Fixo",15,9,0,1,1,4,5,9,0,0,0,0,6,3,2,0,12,7,0,0,2,0,0
+2,12,"Grupos",1,10,0,"Delta",29,"Beraldo","Fixo",11,9,0,0,2,5,2,2,0,0,0,0,2,2,1,1,0,0,2,1,1,0,0
