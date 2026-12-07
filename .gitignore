@@ -1,1 +1,13 @@
 __pycache__/backend.cpython-314.pyc
+ui/__pycache__/__init__.cpython-314.pyc
+ui/__pycache__/aba_comparar.cpython-314.pyc
+ui/__pycache__/aba_jogador.cpython-314.pyc
+ui/__pycache__/aba_partidas.cpython-314.pyc
+ui/__pycache__/aba_rankings.cpython-314.pyc
+ui/__pycache__/aba_times.cpython-314.pyc
+ui/__pycache__/aba_xy.cpython-314.pyc
+ui/__pycache__/componentes.cpython-314.pyc
+ui/__pycache__/config.cpython-314.pyc
+ui/__pycache__/dados.cpython-314.pyc
+ui/__pycache__/estilo.cpython-314.pyc
+ui/__pycache__/sidebar.cpython-314.pyc
