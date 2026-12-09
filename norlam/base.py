@@ -12,20 +12,21 @@ import pandas as pd
 
 from .acesso import AcessoMixin
 from .constantes import (COLUNAS_COLETIVO, FASES_MATA, INDICES_RADAR,
-                         PARTICIPACOES, PORCENTAGENS)
+                         PARTICIPACOES, PORCENTAGENS, STATS_RECORDE)
 from .estatisticas import EstatisticasMixin
 from .leitura import TODAS, carregar_dados
 from .notas import NotasMixin
 from .partidas import PartidasMixin
 from .perfil import PerfilMixin
 from .rankings import RankingsMixin
+from .recordes import RecordesMixin
 from .splits import SplitsMixin
 from .textos import TextosMixin
 from .times import TimesMixin
 
 
 class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixin,
-           SplitsMixin, TimesMixin, PartidasMixin, TextosMixin):
+           SplitsMixin, TimesMixin, PartidasMixin, RecordesMixin, TextosMixin):
     """Dados de um escopo: um número de edição (1, 2...) ou "todas"."""
 
     # constantes acessíveis como B.PORCENTAGENS, B.INDICES_RADAR...
@@ -34,6 +35,7 @@ class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixi
     INDICES_RADAR = INDICES_RADAR
     PARTICIPACOES = PARTICIPACOES
     PORCENTAGENS = PORCENTAGENS
+    STATS_RECORDE = STATS_RECORDE
 
     def __init__(self, escopo=None):
         # sem escopo, vale a variável de ambiente NORLAM_EDICAO (um número ou "todas");

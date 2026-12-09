@@ -23,6 +23,7 @@ CSS = """
 
 .nl-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));
   gap:.7rem; margin:.3rem 0 1.3rem; }
+.nl-grid-largo { grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); }
 .nl-card { padding:.75rem .95rem; border-radius:14px;
   background:rgba(128,128,128,.10); border:1px solid rgba(128,128,128,.20); }
 .nl-card .rotulo { font-size:.74rem; opacity:.75; }

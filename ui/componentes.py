@@ -74,15 +74,16 @@ def hero(B, jogador, mini=False):
     """)
 
 
-def grid_cards(itens):
-    """itens: lista de dicts com rotulo, valor, sub e, se houver, pct e extra"""
+def grid_cards(itens, largo=False):
+    """itens: lista de dicts com rotulo, valor, sub e, se houver, pct e extra.
+    largo=True usa cartões mais largos (textos longos)."""
     cards = ""
     for it in itens:
         pct = f"<div class='pct'>{it['pct']}</div>" if it.get("pct") else ""
         cards += (f"<div class='nl-card'><div class='rotulo'>{it['rotulo']}</div>"
                   f"<div class='valor'>{it['valor']}</div>{pct}"
                   f"<div class='sub'>{it.get('sub', '')}</div>{it.get('extra', '')}</div>")
-    html(f"<div class='nl-grid'>{cards}</div>")
+    html(f"<div class='nl-grid{' nl-grid-largo' if largo else ''}'>{cards}</div>")
 
 
 def texto_pct(coluna, valor):
@@ -215,3 +216,16 @@ def tabela_vs(cab_a, cab_b, linhas):
 def lista_jogadores(B):
     """Nomes dos jogadores do escopo, em ordem alfabética."""
     return sorted(B.df["nome_jogador"].unique(), key=str.lower)
+
+
+def tabela_nl(cabecalhos, linhas, esquerda=()):
+    """Tabela .nl-tab; a primeira linha ganha o destaque de líder.
+    esquerda: índices das colunas alinhadas à esquerda."""
+    cab = "".join(f"<th{' class=esq' if i in esquerda else ''}>{c}</th>"
+                  for i, c in enumerate(cabecalhos))
+    corpo = ""
+    for k, celulas in enumerate(linhas):
+        tds = "".join(f"<td{' class=esq' if i in esquerda else ''}>{c}</td>"
+                      for i, c in enumerate(celulas))
+        corpo += f"<tr class='{'lider' if k == 0 else ''}'>{tds}</tr>"
+    html(f"<table class='nl-tab'><tr>{cab}</tr>{corpo}</table>")

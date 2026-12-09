@@ -59,3 +59,11 @@ PCT_LINHA = ["pct_passes", "pct_chutes", "pct_conversao", "pct_boas_chances",
              "pct_dribles", "pct_dribles_sofridos", "pct_posse"]
 
 PCT_GOLEIRO = ["pct_defesas", "pct_defesas_dificeis", "pct_passes", "pct_posse"]
+
+
+# ícone de cada curiosidade (chave vinda de B.frivolities())
+ICONES_FRIVOLITIES = {
+    "maior_goleada": "💥", "mais_gols": "🎆", "jogou_sozinho": "🦸", "ganhou_no_susto": "😅",
+    "carregou_piano": "🎹", "pe_descalibrado": "🦶", "garcom_raiz": "🍽️", "paredao": "🧱",
+    "rei_mata_mata": "👑", "leao_grupos": "🦁", "nomades": "🧳",
+}

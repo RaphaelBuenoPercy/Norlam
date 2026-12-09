@@ -7,6 +7,7 @@ from ui.aba_comparar import aba_comparar
 from ui.aba_jogador import aba_jogador
 from ui.aba_partidas import aba_partidas
 from ui.aba_rankings import aba_rankings
+from ui.aba_recordes import aba_recordes
 from ui.aba_times import aba_times
 from ui.aba_xy import aba_xy
 from ui.estilo import CSS
@@ -39,8 +40,10 @@ if B.MULTI:
 else:
     st.caption(f"🏟️ {B.EDICAO}ª edição")
 
-tab_jogador, tab_comparar, tab_times, tab_partidas, tab_rankings, tab_xy = st.tabs(
-    ["👤 Jogador", "⚔️ Comparar", "🏟️ Times", "📋 Partidas", "🏆 Rankings", "📈 Gráficos XY"]
+(tab_jogador, tab_comparar, tab_times, tab_partidas,
+ tab_rankings, tab_recordes, tab_xy) = st.tabs(
+    ["👤 Jogador", "⚔️ Comparar", "🏟️ Times", "📋 Partidas", "🏆 Rankings", "🏅 Recordes",
+     "📈 Gráficos XY"]
 )
 
 with tab_jogador:
@@ -57,6 +60,9 @@ with tab_partidas:
 
 with tab_rankings:
     aba_rankings(B, escopo)
+
+with tab_recordes:
+    aba_recordes(B)
 
 with tab_xy:
     aba_xy(B, escopo, disponiveis)

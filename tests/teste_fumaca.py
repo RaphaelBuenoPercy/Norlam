@@ -66,6 +66,7 @@ class FakeSt(Dummy):
     def radio(self, rotulo, opcoes, index=0, format_func=str, **k): return self._escolher(rotulo, opcoes, index, format_func, "radio", **k)
     def multiselect(self, rotulo, opcoes, default=None, format_func=str, **k):
         self._registrar("multiselect", rotulo, list(opcoes), default, **k)
+        self.opcoes.setdefault(rotulo, list(opcoes))
         [format_func(o) for o in opcoes]
         return list(self.escolhas[rotulo]) if rotulo in self.escolhas else list(default or [])
     def number_input(self, rotulo, min_value=None, max_value=None, value=0, **k):
@@ -143,6 +144,25 @@ def cenarios():
         for fase in ("Ambas", "Só fase de grupos", "Só mata-mata"):
             lista.append((f"{escopo}|xy {fase}", {**base, "Fase": fase}))
         lista.append((f"{escopo}|xy goleiros", {**base, "Posição": "Goleiros"}))
+
+        # aba Recordes: cada seção, estatísticas, fases, modos e filtros
+        secoes = fake.opcoes["Seção"]
+        lista.append((f"{escopo}|recordes frivolities", {**base, "Seção": secoes[3]}))
+        for fase in ("Todas", "Grupos", "Mata-Mata"):
+            for stat in ("nota", "gols", "defesas", "passes_totais"):
+                lista.append((f"{escopo}|recorde jogo {stat} {fase}", {**base, "Seção": secoes[0],
+                              "Estatística do recorde": stat, "Fase dos jogos": fase}))
+        for secao in (secoes[1], secoes[2]):
+            for stat in ("gols", "pct_passes", "nota", "desarmes", "pct_defesas"):
+                for modo in ("Total", "Média por jogo"):
+                    lista.append((f"{escopo}|{secao} {stat} {modo}", {**base, "Seção": secao,
+                                  "Estatística do recorde": stat, "Modo": modo}))
+        times = fake.opcoes["Time (nos jogos)"][1:]
+        lista.append((f"{escopo}|recorde filtrado", {**base, "Seção": secoes[1], "Estatística do recorde": "ga",
+                      "Time (nos jogos)": times[0], "Fase dos jogos": "Grupos",
+                      "Posições (vazio = todas)": fake.opcoes["Posições (vazio = todas)"][:1]}))
+        lista.append((f"{escopo}|recorde sem resultado", {**base, "Seção": secoes[0], "Estatística do recorde": "gols",
+                      "Posições (vazio = todas)": ["GOL"], "Fase dos jogos": "Mata-Mata"}))
     return lista
 
 

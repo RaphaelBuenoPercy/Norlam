@@ -13,6 +13,7 @@ norlam/             dados e cálculos (não usa Streamlit)
   perfil.py           radar e selos
   splits.py           por fase, por adversário, evolução entre edições
   times.py            classificação, médias coletivas, elenco, líderes
+  recordes.py         recordes (jogo único, uma edição, todos os tempos, com filtros) e curiosidades
   partidas.py         lista de partidas e resumo de um jogo (MVP, box score)
   textos.py           nome_bonito, cor_nota
 ui/                 interface (uma aba por arquivo)
@@ -21,8 +22,8 @@ ui/                 interface (uma aba por arquivo)
   componentes.py      peças reutilizadas: cartões, chips, tabela lado a lado, gráficos
   sidebar.py          barra lateral (edição, time, jogador)
   dados.py            carregamento em cache de cada escopo
-  aba_*.py            jogador, comparar, times, partidas, rankings, xy
-tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~100 seleções
+  aba_*.py            jogador, comparar, times, partidas, rankings, recordes, xy
+tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~200 seleções
 .streamlit/config.toml  tema escuro
 ```
 
@@ -36,6 +37,9 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   `norlam/` e crie um método com `self`, usando `self.df` e `self.calcular_notas()`. Ele já fica
   disponível na interface como `B.ranking_consistencia()`. Assunto novo: crie
   `norlam/<assunto>.py` com `class <Assunto>Mixin:` e acrescente na lista de `Base` em `base.py`.
+- **Novo recorde ou curiosidade**: `norlam/recordes.py` (um recorde novo aceita os mesmos filtros:
+  `posicoes`, `fase`, `time`, `top_n`; uma curiosidade nova é um método `_friv_...` somado em
+  `frivolities()`, com o ícone em `ICONES_FRIVOLITIES` de `ui/config.py`).
 - **Nova aba**: crie `ui/aba_<nome>.py` com `def aba_<nome>(B): ...` (use as peças de
   `ui/componentes.py`), importe em `app.py`, inclua o nome em `st.tabs([...])` e um `with tab_<nome>:`.
 - **Nova edição**: crie a pasta com o número dela dentro de `csvs` (ex.: `csvs\3\dados.csv`).
@@ -56,10 +60,11 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 
 ## Refatoração (antes → depois)
 
-`app.py` 1102 linhas → 62 + 12 arquivos em `ui/` (o maior tem 217);
-`backend.py` 957 linhas → 11 arquivos em `norlam/` (o maior tem 165); `edicoes.py` → `norlam/leitura.py`.
+`app.py` 1102 linhas → ~65 + 13 arquivos em `ui/` (o maior tem ~220);
+`backend.py` 957 linhas → 12 arquivos em `norlam/` (o maior, `recordes.py`, tem 332; os demais, até 165); `edicoes.py` → `norlam/leitura.py`.
 Comportamento idêntico ao anterior, comparado em 948 cenários de tela e 4.543 chamadas das
-50 funções do backend (3 escopos), antes e depois.
+50 funções do backend (3 escopos), antes e depois. A aba Recordes veio depois: as abas antigas
+continuaram idênticas nos mesmos 948 cenários.
 
 ### Achados
 

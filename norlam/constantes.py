@@ -32,3 +32,11 @@ INDICES_RADAR = ["Ataque", "Criação", "Passe", "Defesa", "Drible"]
 COLUNAS_COLETIVO = ["chutes_tentados", "chutes_no_gol", "boas_chances", "chances_criadas",
                     "passes_totais", "passes_certos", "dribles", "desarmes", "interceptacoes",
                     "bloqueios", "posse_ganha", "posse_perdida", "defesas"]
+
+
+# estatísticas que entram nos recordes (nota + contagens por jogo)
+STATS_RECORDE = [
+    "nota", "gols", "assists", "pre_ast", "ga", "ga_pre", "chances_criadas",
+    "chutes_tentados", "chutes_no_gol", "passes_certos", "passes_totais", "dribles",
+    "desarmes", "interceptacoes", "bloqueios", "posse_ganha", "defesas", "defesas_dificies",
+]
