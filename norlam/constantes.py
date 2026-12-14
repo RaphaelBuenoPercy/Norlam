@@ -28,6 +28,9 @@ PORCENTAGENS = {
 
 INDICES_RADAR = ["Ataque", "Criação", "Passe", "Defesa", "Drible"]
 
+# com menos jogos que isso o selo do jogador é "Em avaliação" (poucos dados para classificar)
+MIN_JOGOS_SELO = 3
+
 
 COLUNAS_COLETIVO = ["chutes_tentados", "chutes_no_gol", "boas_chances", "chances_criadas",
                     "passes_totais", "passes_certos", "dribles", "desarmes", "interceptacoes",
@@ -40,3 +43,8 @@ STATS_RECORDE = [
     "chutes_tentados", "chutes_no_gol", "passes_certos", "passes_totais", "dribles",
     "desarmes", "interceptacoes", "bloqueios", "posse_ganha", "defesas", "defesas_dificies",
 ]
+
+
+def rotulo_etapa(fase, etapa):
+    """Texto curto da etapa de um jogo: "Rodada 1 · Grupos", "Semifinal", "3º lugar", "Final"."""
+    return f"{etapa} · Grupos" if fase == "Grupos" else etapa

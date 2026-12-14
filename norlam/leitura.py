@@ -9,6 +9,9 @@ A pasta "csvs" é procurada, nesta ordem, em: variável de ambiente NORLAM_CSVS,
 app foi iniciado, pasta do app e PASTA_CSVS_PADRAO. Uma edição nova é só criar a pasta com o
 número dela (3, 4...). Também vale o formato antigo: dados.csv (1ª) e dados_ed2.csv (2ª...)
 soltos na pasta do app.
+
+Ao ler, cada edição é padronizada (padronizacao.py) e validada (validacao.py). Os problemas
+encontrados não impedem o app de abrir: voltam junto com os dados (carregar_dados_validados).
 """
 
 import os
@@ -17,6 +20,9 @@ import warnings
 from pathlib import Path
 
 import pandas as pd
+
+from .padronizacao import converter_numeros, padronizar_rodada, unificar_jogadores
+from .validacao import colunas_ausentes, juntar_problemas, validar_edicao
 
 # onde ficam as pastas 1, 2... com os csv de cada edição
 PASTA_CSVS_PADRAO = r"C:\Arquivos Rapha\Futebol\Norlam\csvs"
@@ -104,7 +110,12 @@ def _ler(edicao):
     if "edicao" not in dados.columns:
         dados["edicao"] = edicao
 
-    return dados
+    faltando = colunas_ausentes(dados)
+    if faltando:
+        raise ValueError(f"O csv da edição {edicao} ({caminho}) não tem as colunas: {', '.join(faltando)}.")
+
+    # tipos e rodada (número + etapa) padronizados, uma edição por vez
+    return padronizar_rodada(converter_numeros(dados))
 
 
 def edicoes_disponiveis():
@@ -117,31 +128,25 @@ def edicoes_disponiveis():
     return ok
 
 
-def _separar_goleiros(d):
-    """Quem jogou de goleiro numa edição e na linha em outra vira dois jogadores
-    ("Nome (GOL)" e "Nome"), para as estatísticas não se misturarem."""
-    gol = d["posicao"] == "GOL"
-    resumo = d.assign(_gol=gol).groupby("nome_jogador")["_gol"].agg(["any", "all"])
-    nos_dois_papeis = resumo.index[resumo["any"] & ~resumo["all"]]
-
-    marca = gol & d["nome_jogador"].isin(nos_dois_papeis)
-    d.loc[marca, "nome_jogador"] = d.loc[marca, "nome_jogador"] + " (GOL)"
-    return d
-
-
-def carregar_dados(escopo):
-    """escopo: número da edição (1, 2...) ou TODAS."""
+def carregar_dados_validados(escopo):
+    """escopo: número da edição (1, 2...) ou TODAS. Devolve (dados, problemas)."""
     if escopo == TODAS:
-        partes = [_ler(e) for e in edicoes_disponiveis()]
-        if not partes:
+        edicoes = edicoes_disponiveis()
+        if not edicoes:
             raise FileNotFoundError(
                 "Nenhum csv de edição encontrado. "
                 "Copie os csv exportados pelo Utilitarios.R para a pasta do app."
             )
-        d = pd.concat(partes, ignore_index=True)
-        d = _separar_goleiros(d)
     else:
-        d = _ler(int(escopo))
+        edicoes = [int(escopo)]
+
+    partes = [_ler(e) for e in edicoes]
+    # a validação olha cada edição como foi lançada (antes de os nomes serem unificados pelo id)
+    problemas = [validar_edicao(p) for p in partes]
+
+    d, avisos_nomes = unificar_jogadores(pd.concat(partes, ignore_index=True))
+    problemas.append(avisos_nomes)
+    d = d.drop(columns="rodada_original")
 
     # número do jogo dentro da edição (para exibir)
     d["jogo_num"] = d["id_jogo"]
@@ -150,4 +155,9 @@ def carregar_dados(escopo):
     if escopo == TODAS:
         d["id_jogo"] = d["edicao"] * 100 + d["jogo_num"]
 
-    return d
+    return d, juntar_problemas(problemas)
+
+
+def carregar_dados(escopo):
+    """Só os dados (veja carregar_dados_validados para receber também os problemas)."""
+    return carregar_dados_validados(escopo)[0]

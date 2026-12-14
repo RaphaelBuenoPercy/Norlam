@@ -3,9 +3,9 @@
 import numpy as np
 import pandas as pd
 
-from .constantes import FASES_MATA, PORCENTAGENS, STATS_RECORDE
+from .constantes import FASES_MATA, PORCENTAGENS, STATS_RECORDE, rotulo_etapa
 
-COLUNAS_JOGO_UNICO = ["jogador", "time", "adversario", "placar", "edicao", "rodada", "fase", "valor"]
+COLUNAS_JOGO_UNICO = ["jogador", "time", "adversario", "placar", "edicao", "etapa", "valor"]
 COLUNAS_EDICAO = ["jogador", "edicao", "time", "jogos", "valor"]
 COLUNAS_TODOS_TEMPOS = ["jogador", "time", "edicoes", "jogos", "valor"]
 
@@ -95,8 +95,7 @@ class RecordesMixin:
             "adversario": j["adversario"].fillna("?"),
             "placar": j["placar_time"].astype(int).astype(str) + " x " + j["placar_adv"].astype(int).astype(str),
             "edicao": j["edicao"].astype(int),
-            "rodada": j["rodada"],
-            "fase": j["fase"],
+            "etapa": [rotulo_etapa(f, e) for f, e in zip(j["fase"], j["etapa"])],
             "valor": j[stat],
         }).reset_index(drop=True)
 

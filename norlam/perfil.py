@@ -3,6 +3,8 @@
 import pandas as pd
 import numpy as np
 
+from .constantes import MIN_JOGOS_SELO
+
 
 class PerfilMixin:
     """Perfil visual do jogador: radar e selos."""
@@ -25,8 +27,7 @@ class PerfilMixin:
         df_plot = features.join(stats, how="inner")
         df_plot["jogador"] = df_plot.index
 
-        percentil = features.rank(pct=True) * 100
-        percentil = percentil.clip(0, 100)
+        percentil = self.percentis_indices(features)
 
         if nome not in percentil.index:
             return None
@@ -94,6 +95,10 @@ class PerfilMixin:
 
         if f is None:
             return None
+
+        # poucos jogos: o perfil ainda não diz nada
+        if len(self.get_jogador(nome)) < MIN_JOGOS_SELO:
+            return "🔎 Em avaliação"
 
         # transforma pra 0–1
         valores = {k: v/100 for k, v in f.items()}

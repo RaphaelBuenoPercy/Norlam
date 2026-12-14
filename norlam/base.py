@@ -11,13 +11,14 @@ import os
 import pandas as pd
 
 from .acesso import AcessoMixin
+from .calibracao import Calibracoes
 from .constantes import (COLUNAS_COLETIVO, FASES_MATA, INDICES_RADAR,
                          PARTICIPACOES, PORCENTAGENS, STATS_RECORDE)
 from .estatisticas import EstatisticasMixin
 from .frivolities import FrivolitiesMixin
 from .frivolities_atuacoes import FrivolitiesAtuacoesMixin
 from .frivolities_carreira import FrivolitiesCarreiraMixin
-from .leitura import TODAS, carregar_dados
+from .leitura import TODAS, carregar_dados_validados
 from .notas import NotasMixin
 from .partidas import PartidasMixin
 from .perfil import PerfilMixin
@@ -52,8 +53,10 @@ class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixi
         self.MULTI = self.ESCOPO == TODAS
 
         self._notas = None   # cache de calcular_notas
+        self.calibracoes = Calibracoes()   # calibração congelada da nota (calibracao.json)
 
-        self.df = carregar_dados(self.ESCOPO)
+        # self.problemas: o que a validação achou nos csv (DataFrame; vazio = tudo certo)
+        self.df, self.problemas = carregar_dados_validados(self.ESCOPO)
 
         # participações em gol (colunas derivadas)
         self.df["ga"] = self.df["gols"] + self.df["assists"]

@@ -1,6 +1,8 @@
-"""Nota de cada jogo e de cada jogador (score → percentil → nota)."""
+"""Nota de cada jogo e de cada jogador (score → posição na calibração congelada → nota)."""
 
 import numpy as np
+
+from .calibracao import grupo_do_jogo, nota_por_referencia
 
 
 class NotasMixin:
@@ -79,16 +81,37 @@ class NotasMixin:
             df_copy = self.df.copy()
 
             df_copy["score"] = df_copy.apply(self.score_jogo, axis=1)
+            df_copy["grupo"] = [grupo_do_jogo(p) for p in df_copy["posicao"]]
 
-            # rank percentual (0–1)
-            df_copy["percentil"] = df_copy["score"].rank(pct=True)
+            # nota de 3 a 10: posição do score na calibração congelada da edição do jogo, no grupo
+            # dele (linha ou goleiro). Os outros jogos não entram na conta (veja calibracao.py).
+            df_copy["nota"] = np.nan
+            for (edicao, grupo), g in df_copy.groupby(["edicao", "grupo"]):
+                origem = self.calibracoes.origem(edicao)
+                # sem calibração utilizável: nota provisória, calculada sobre os próprios jogos
+                referencia = g["score"].to_numpy() if origem is None else self.calibracoes.referencia(origem, grupo)
+                df_copy.loc[g.index, "nota"] = nota_por_referencia(g["score"].to_numpy(), referencia)
 
-            # transformar em nota 0–10
-            df_copy["nota"] = 3 + df_copy["percentil"] * 7
-            # -> varia de 3 a 10 (tipo Sofascore)
+            df_copy["percentil"] = (df_copy["nota"] - 3) / 7
 
             self._notas = df_copy
         return self._notas
+
+    def descricao_calibracao(self):
+        """Uma linha dizendo de onde vêm as notas de cada edição do escopo."""
+        cal = self.calibracoes
+        if self.df.empty:
+            return ""
+        if not cal.edicoes:
+            return "Notas provisórias: nenhuma calibração congelada (norlam/calibracao.json)."
+        if not cal.valida:
+            return "Notas provisórias: a calibração congelada é de outra versão da fórmula; congele de novo."
+        partes = []
+        for edicao in sorted(int(e) for e in self.df["edicao"].unique()):
+            origem = cal.origem(edicao)
+            partes.append(f"{edicao}ª ed: calibração própria" if origem == edicao
+                          else f"{edicao}ª ed: calibração da {origem}ª (ainda não congelada)")
+        return "Notas: " + " · ".join(partes)
 
     def nota_jogo(self, row):
         df_notas = self.calcular_notas()

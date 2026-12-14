@@ -82,6 +82,13 @@ class EstatisticasMixin:
 
         return features
 
+    def percentis_indices(self, features):
+        """Percentil (0–100) de cada índice, comparando goleiros só com goleiros e jogadores de
+        linha só com jogadores de linha. Empates ficam na posição mais baixa (quem tem zero não
+        ganha percentil por empatar com outros zeros)."""
+        goleiro = pd.Series([self.eh_goleiro(n) for n in features.index], index=features.index)
+        return (features.groupby(goleiro).rank(pct=True, method="min") * 100).clip(0, 100)
+
     def historico_jogos(self, nome):
         jogador = self.get_jogador(nome)
 

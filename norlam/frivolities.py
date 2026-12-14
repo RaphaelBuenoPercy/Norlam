@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from .constantes import FASES_MATA
+from .constantes import FASES_MATA, rotulo_etapa
 
 
 class FrivolitiesMixin:
@@ -22,7 +22,7 @@ class FrivolitiesMixin:
 
     @staticmethod
     def _contexto_jogo(linha):
-        return f"{int(linha['edicao'])}ª ed · Rodada {linha['rodada']} · {linha['fase']}"
+        return f"{int(linha['edicao'])}ª ed · {rotulo_etapa(linha['fase'], linha['etapa'])}"
 
     @staticmethod
     def _plural(n, singular, plural):
@@ -186,7 +186,7 @@ class FrivolitiesMixin:
 
         # um time em um jogo
         tg = j.groupby(["edicao", "id_jogo", "time"]).agg(
-            jogo_num=("jogo_num", "first"), fase=("fase", "first"), rodada=("rodada", "first"),
+            jogo_num=("jogo_num", "first"), fase=("fase", "first"), rodada=("rodada", "first"), etapa=("etapa", "first"),
             chutes=("chutes_tentados", "sum"), gols=("placar_time", "first"),
             sofridos=("placar_adv", "first"), adversario=("adversario", "first"),
         ).reset_index().sort_values(["edicao", "jogo_num", "time"]).reset_index(drop=True)

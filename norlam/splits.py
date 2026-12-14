@@ -96,7 +96,7 @@ class SplitsMixin:
                 linha["pct_defesas"] = pct["pct_defesas"]
             else:
                 linha["ga_jogo"] = g["ga"].mean()
-                perc = self.features_por_jogador(self.df[self.df["edicao"] == ed]).rank(pct=True) * 100
+                perc = self.percentis_indices(self.features_por_jogador(self.df[self.df["edicao"] == ed]))
                 for indice in INDICES_RADAR:
                     linha[indice] = perc.loc[nome, indice] if nome in perc.index else float("nan")
 

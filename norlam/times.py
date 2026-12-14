@@ -14,7 +14,7 @@ class TimesMixin:
 
     def partidas_por_time(self):
         """Uma linha por (edição, jogo, time), com o placar."""
-        cols = ["edicao", "id_jogo", "jogo_num", "fase", "rodada", "time", "placar_time", "placar_adv"]
+        cols = ["edicao", "id_jogo", "jogo_num", "fase", "rodada", "etapa", "time", "placar_time", "placar_adv"]
         return self.df.drop_duplicates(["edicao", "id_jogo", "time"])[cols].reset_index(drop=True)
 
     def classificacao(self, fase=None):
