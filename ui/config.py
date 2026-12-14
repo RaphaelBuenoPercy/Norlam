@@ -61,9 +61,26 @@ PCT_LINHA = ["pct_passes", "pct_chutes", "pct_conversao", "pct_boas_chances",
 PCT_GOLEIRO = ["pct_defesas", "pct_defesas_dificeis", "pct_passes", "pct_posse"]
 
 
+# curiosidades: categoria (vem de B.frivolities()) -> título da seção, na ordem da tela
+CATEGORIAS_FRIVOLITIES = {
+    "jogos": "🎮 Jogos e placares",
+    "atuacoes": "⭐ Atuações em um jogo",
+    "carreira": "📆 Ao longo do campeonato",
+    "goleiros": "🧤 Goleiros",
+    "times": "🏟️ Times",
+}
+
 # ícone de cada curiosidade (chave vinda de B.frivolities())
 ICONES_FRIVOLITIES = {
-    "maior_goleada": "💥", "mais_gols": "🎆", "jogou_sozinho": "🦸", "ganhou_no_susto": "😅",
-    "carregou_piano": "🎹", "pe_descalibrado": "🦶", "garcom_raiz": "🍽️", "paredao": "🧱",
-    "rei_mata_mata": "👑", "leao_grupos": "🦁", "nomades": "🧳",
+    "maior_goleada": "💥", "mais_gols": "🎆", "empate_animado": "🤝", "jogo_truncado": "🧊",
+    "sufoco": "😰",
+    "jogou_sozinho": "🦸", "ganhou_no_susto": "😅", "carregou_piano": "🎹", "pe_descalibrado": "🦶",
+    "garcom_raiz": "🍽️", "ladrao_de_bolas": "🥷", "perdeu_ate_chinelo": "🩴", "maestro": "🎼",
+    "relojoeiro": "⌚", "dono_do_drible": "🪄", "bambi": "🦌", "sniper": "🎯",
+    "garcom_do_garcom": "🔁", "garcom_azarado": "🥀", "dia_para_esquecer": "🌧️",
+    "rei_mata_mata": "👑", "leao_grupos": "🦁", "nomades": "🧳", "gol_de_honra": "🎖️",
+    "sem_sorte": "🍀", "matador_frio": "🧊", "mr_regularidade": "📏", "montanha_russa": "🎢",
+    "decisivo": "🔥",
+    "paredao": "🧱", "milagre": "🙏", "mao_de_deus": "🧤", "peneira": "🕳️",
+    "defesa_de_ferro": "🛡️", "ataque_de_fogo": "🚀", "chutou_e_nada": "🥅", "contra_ataque": "⚡",
 }

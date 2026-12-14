@@ -12,6 +12,23 @@ def rotulo_escopo(escopo):
     return "📚 Todas as edições juntas" if escopo == TODAS else f"🏟️ {escopo}ª edição"
 
 
+def painel_qualidade(B):
+    """Resultado da validação dos csv: erros (valores impossíveis) e avisos (podem ser legítimos)."""
+    p = B.problemas
+    if p.empty:
+        st.caption("✅ Dados sem inconsistências")
+        return
+
+    erros = int((p["nivel"] == "erro").sum())
+    with st.expander(f"⚠️ Qualidade dos dados: {erros} erro(s), {len(p) - erros} aviso(s)"):
+        tabela = p.assign(nivel=p["nivel"].map({"erro": "🔴 erro", "aviso": "🟡 aviso"})).rename(columns={
+            "nivel": "Nível", "edicao": "Ed.", "id_jogo": "Jogo", "time": "Time",
+            "jogador": "Jogador", "mensagem": "Problema"})
+        st.dataframe(tabela.fillna(""), hide_index=True)
+        st.caption("Corrija no csv (ou nos scripts em R) e clique em Recarregar dados. "
+                   "Os avisos podem ser legítimos (ex.: gol contra).")
+
+
 def barra_lateral(disponiveis):
     """Desenha a barra lateral e devolve (escopo, base, jogador) escolhidos."""
     # mais recente primeiro; "todas juntas" só aparece com 2 ou mais edições
@@ -39,6 +56,7 @@ def barra_lateral(disponiveis):
         n_jogos = B.df[["edicao", "jogo_num"]].drop_duplicates().shape[0]
 
         st.caption(f"{n_jogos} jogos · {len(jogadores_lista)} jogadores")
+        painel_qualidade(B)
         st.divider()
 
         time_filtro = st.selectbox("Time", ["Todos"] + times_lista)

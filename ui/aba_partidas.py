@@ -46,7 +46,7 @@ def aba_partidas(B):
       <div>
         <div class='nome'>{chip_time(ta)} {r['placar'][ta]} × {gols_b} {chip_time(tb) if tb else ''}</div>
         <div class='meta'><span class='nl-chip'>{r['fase']}</span>
-          <span class='nl-chip'>Rodada {r['rodada']}</span>
+          <span class='nl-chip'>{r['etapa']}</span>
           <span class='nl-chip'>{r['edicao']}ª edição · jogo {r['jogo_num']}</span></div>
         <div class='selo'>⭐ MVP: <b>{mvp['nome']}</b> {chip_time(mvp['time'])}</div>
       </div>

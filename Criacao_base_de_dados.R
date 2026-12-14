@@ -19,7 +19,7 @@ estatisticas_jogos <- data.frame(
   # Identificação do jogo
   id_jogo        = integer(),
   fase           = character(),  
-  rodada         = character(),
+  rodada         = integer(),   # sempre numero: 1, 2, 3 (grupos), 4 (semi), 5 (3o lugar e final)
   placar_time    = integer(),
   placar_adv     = integer(),
   

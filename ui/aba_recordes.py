@@ -3,7 +3,7 @@
 import streamlit as st
 
 from .componentes import chip_time, grid_cards, html, tabela_nl
-from .config import ICONES_FRIVOLITIES
+from .config import CATEGORIAS_FRIVOLITIES, ICONES_FRIVOLITIES
 
 SECOES = ["⚡ Jogo único", "📅 Em uma edição", "🌟 Todos os tempos", "🎲 Frivolities"]
 FASES = {"Todas": None, "Grupos": "Grupos", "Mata-Mata": "Mata-Mata"}
@@ -68,7 +68,7 @@ def _mostrar(B, resultado, filtros, secao):
 
     if secao == 0:
         contexto = (f"vs {primeiro['adversario']} · {primeiro['placar']} · {primeiro['edicao']}ª ed · "
-                    f"Rodada {primeiro['rodada']} · {primeiro['fase']}")
+                    f"{primeiro['etapa']}")
     elif secao == 1:
         contexto = f"{primeiro['edicao']}ª edição · {primeiro['jogos']} jogos"
     else:
@@ -90,9 +90,9 @@ def _mostrar(B, resultado, filtros, secao):
 
     # tabela completa
     if secao == 0:
-        cabecalhos = ["#", "JOGADOR", "TIME", "ADVERSÁRIO", "PLACAR", "ED.", "RODADA", "FASE", rotulo.upper()]
+        cabecalhos = ["#", "JOGADOR", "TIME", "ADVERSÁRIO", "PLACAR", "ED.", "ETAPA", rotulo.upper()]
         linhas = [[k, r["jogador"], chip_time(r["time"]), r["adversario"], r["placar"], f"{r['edicao']}ª",
-                   r["rodada"], r["fase"], f"<b>{v}</b>"]
+                   r["etapa"], f"<b>{v}</b>"]
                   for k, (r, v) in enumerate(zip(resultado.to_dict("records"), valores), start=1)]
         esquerda = (1, 2, 3)
     elif secao == 1:
@@ -116,11 +116,16 @@ def _frivolities(B):
         st.info("Ainda não há dados suficientes para as curiosidades.")
         return
 
-    grid_cards([
-        {"rotulo": f"{ICONES_FRIVOLITIES.get(c['chave'], '🎲')} {c['titulo']}",
-         "valor": c["valor"], "pct": c["quem"], "sub": c["contexto"]}
-        for c in cartoes
-    ], largo=True)
+    for categoria, titulo in CATEGORIAS_FRIVOLITIES.items():
+        grupo = [c for c in cartoes if c["categoria"] == categoria]
+        if not grupo:
+            continue
+        st.markdown(f"##### {titulo}")
+        grid_cards([
+            {"rotulo": f"{ICONES_FRIVOLITIES.get(c['chave'], '🎲')} {c['titulo']}",
+             "valor": c["valor"], "pct": c["quem"], "sub": c["contexto"]}
+            for c in grupo
+        ], largo=True)
 
     st.caption("Curiosidades calculadas sobre os jogos do escopo escolhido na barra lateral"
                + (" (nômades só aparecem juntando as edições)." if not B.MULTI else "."))

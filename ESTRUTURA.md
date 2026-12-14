@@ -4,7 +4,9 @@
 app.py              ponto de entrada (streamlit run app.py): só monta a página
 norlam/             dados e cálculos (não usa Streamlit)
   base.py             classe Base: carrega um escopo (1ª, 2ª edição ou todas) e junta os módulos abaixo
-  leitura.py          acha e lê os csv (pasta csvs/<edição>/) e junta as edições
+  leitura.py          acha e lê os csv (pasta csvs/<edição>/), padroniza, valida e junta as edições
+  validacao.py        regras de conferência dos dados (erro/aviso) -> B.problemas, mostrado na barra lateral
+  padronizacao.py     rodada (número + etapa) e jogadores (nome derivado do id_jogador)
   constantes.py       PORCENTAGENS, FASES_MATA, INDICES_RADAR...
   acesso.py           get_jogador, eh_goleiro, colunas, adversário, time de cada jogador
   notas.py            score → percentil → nota; consistência; MVP por jogo
@@ -13,7 +15,10 @@ norlam/             dados e cálculos (não usa Streamlit)
   perfil.py           radar e selos
   splits.py           por fase, por adversário, evolução entre edições
   times.py            classificação, médias coletivas, elenco, líderes
-  recordes.py         recordes (jogo único, uma edição, todos os tempos, com filtros) e curiosidades
+  recordes.py         recordes (jogo único, uma edição, todos os tempos), com filtros
+  frivolities.py      curiosidades: junta todas, + placares, goleiros e times
+  frivolities_atuacoes.py   curiosidades de um jogo (a maioria é uma linha numa tabela)
+  frivolities_carreira.py   curiosidades ao longo do campeonato (somas, médias, nômades)
   partidas.py         lista de partidas e resumo de um jogo (MVP, box score)
   textos.py           nome_bonito, cor_nota
 ui/                 interface (uma aba por arquivo)
@@ -24,6 +29,7 @@ ui/                 interface (uma aba por arquivo)
   dados.py            carregamento em cache de cada escopo
   aba_*.py            jogador, comparar, times, partidas, rankings, recordes, xy
 tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~200 seleções
+tests/test_validacao.py testes (pytest) da validação e da padronização
 .streamlit/config.toml  tema escuro
 ```
 
@@ -37,15 +43,32 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   `norlam/` e crie um método com `self`, usando `self.df` e `self.calcular_notas()`. Ele já fica
   disponível na interface como `B.ranking_consistencia()`. Assunto novo: crie
   `norlam/<assunto>.py` com `class <Assunto>Mixin:` e acrescente na lista de `Base` em `base.py`.
-- **Novo recorde ou curiosidade**: `norlam/recordes.py` (um recorde novo aceita os mesmos filtros:
-  `posicoes`, `fase`, `time`, `top_n`; uma curiosidade nova é um método `_friv_...` somado em
-  `frivolities()`, com o ícone em `ICONES_FRIVOLITIES` de `ui/config.py`).
+- **Novo recorde**: `norlam/recordes.py` (aceita os mesmos filtros: `posicoes`, `fase`, `time`, `top_n`).
+- **Nova curiosidade**: se for "o maior/menor X em um jogo", é só uma linha em `especificacoes`
+  de `_friv_atuacoes_tabela` (`norlam/frivolities_atuacoes.py`: chave, título, filtro, ordem, texto
+  do valor e do contexto). Outras viram um método `_friv_...` na categoria certa, que devolve cartões
+  `self._cartao(chave, categoria, titulo, valor, quem, contexto)`. Depois, o ícone em
+  `ICONES_FRIVOLITIES` (`ui/config.py`); uma categoria nova entra em `CATEGORIAS_FRIVOLITIES`.
 - **Nova aba**: crie `ui/aba_<nome>.py` com `def aba_<nome>(B): ...` (use as peças de
   `ui/componentes.py`), importe em `app.py`, inclua o nome em `st.tabs([...])` e um `with tab_<nome>:`.
 - **Nova edição**: crie a pasta com o número dela dentro de `csvs` (ex.: `csvs\3\dados.csv`).
 - **Nova porcentagem**: `PORCENTAGENS` (`norlam/constantes.py`); para aparecer nos cartões, `PCT_CARTAO`
   em `ui/config.py`.
 - **Cores e CSS**: `ui/config.py` e `ui/estilo.py`.
+
+## Dados: chaves e validação
+
+- **O `id_jogador` é a chave da pessoa.** O nome mostrado vem do id (o nome mais usado na edição
+  mais recente em que ele aparece), então grafias diferentes entre edições viram o mesmo jogador.
+  Nomes iguais com ids diferentes ganham `#id`; quem foi goleiro em uma edição e jogou na linha em
+  outra vira `Nome (GOL)` e `Nome`. O resto do app continua agrupando por `nome_jogador`, que
+  agora é 1 para 1 com o id.
+- **`rodada` é sempre número** (1, 2, 3 nos grupos; 4 semifinais; 5 final e 3º lugar) e **`etapa`**
+  é o texto para mostrar ("Rodada 1", "Semifinal", "3º lugar", "Final"). Use `etapa` na tela.
+  Textos antigos ("Semi", "Final") são convertidos ao ler.
+- **A validação roda a cada leitura** e não bloqueia nada: `B.problemas` (DataFrame com nível,
+  edição, jogo, time, jogador e mensagem) aparece na barra lateral. Regra nova do tipo "A não pode
+  passar de B": uma linha em `REGRAS_LINHA` (`norlam/validacao.py`).
 
 ## Regras do projeto
 
@@ -56,12 +79,13 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 - O Streamlit desenha todas as abas na mesma execução: dois widgets iguais (mesmo tipo, rótulo e
   opções) em abas diferentes dão `StreamlitDuplicateElementId`. Passe `key="<aba>_<nome>"` (ex.:
   `key="xy_posicao"`) em widgets que possam repetir. O teste de fumaça detecta esse erro.
-- Depois de mexer: `python tests/teste_fumaca.py` (precisa dar "N/N cenários ok").
+- Depois de mexer: `python tests/teste_fumaca.py` (precisa dar "N/N cenários ok") e
+  `python -m pytest tests/test_validacao.py`.
 
 ## Refatoração (antes → depois)
 
 `app.py` 1102 linhas → ~65 + 13 arquivos em `ui/` (o maior tem ~220);
-`backend.py` 957 linhas → 12 arquivos em `norlam/` (o maior, `recordes.py`, tem 332; os demais, até 165); `edicoes.py` → `norlam/leitura.py`.
+`backend.py` 957 linhas → 15 arquivos em `norlam/` (o maior, `frivolities.py`, tem ~225; os demais, até 165); `edicoes.py` → `norlam/leitura.py`.
 Comportamento idêntico ao anterior, comparado em 948 cenários de tela e 4.543 chamadas das
 50 funções do backend (3 escopos), antes e depois. A aba Recordes veio depois: as abas antigas
 continuaram idênticas nos mesmos 948 cenários.
