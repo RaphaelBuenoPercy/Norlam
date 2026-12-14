@@ -9,7 +9,8 @@ norlam/             dados e cálculos (não usa Streamlit)
   padronizacao.py     rodada (número + etapa) e jogadores (nome derivado do id_jogador)
   constantes.py       PORCENTAGENS, FASES_MATA, INDICES_RADAR...
   acesso.py           get_jogador, eh_goleiro, colunas, adversário, time de cada jogador
-  notas.py            score → percentil → nota; consistência; MVP por jogo
+  notas.py            score → nota (pela calibração congelada); consistência; MVP por jogo
+  calibracao.py       calibração congelada da nota (norlam/calibracao.json), por edição e por grupo
   estatisticas.py     totais, médias, porcentagens, índices (features), eficiência
   rankings.py         rankings de jogadores
   perfil.py           radar e selos
@@ -30,6 +31,8 @@ ui/                 interface (uma aba por arquivo)
   aba_*.py            jogador, comparar, times, partidas, rankings, recordes, xy
 tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~200 seleções
 tests/test_validacao.py testes (pytest) da validação e da padronização
+tests/test_notas.py     testes (pytest) da nota: calibração congelada, sem dependência entre jogos
+congelar_calibracao.py  congela a calibração de uma edição (python congelar_calibracao.py 2)
 .streamlit/config.toml  tema escuro
 ```
 
@@ -69,6 +72,21 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 - **A validação roda a cada leitura** e não bloqueia nada: `B.problemas` (DataFrame com nível,
   edição, jogo, time, jogador e mensagem) aparece na barra lateral. Regra nova do tipo "A não pode
   passar de B": uma linha em `REGRAS_LINHA` (`norlam/validacao.py`).
+
+## Nota (calibração congelada)
+
+- A nota de um jogo = score (fórmula em `notas.py`) → posição desse score na **referência congelada**
+  da edição do jogo, no grupo dele (**linha** ou **goleiro**, nunca misturados) → escala de 3 a 10.
+- A referência fica em `norlam/calibracao.json` (versione junto com o código). **Nenhum outro jogo
+  entra na conta**: lançar, corrigir ou apagar jogos não muda nota alguma; juntar edições também não.
+- Edição nova sem calibração própria usa a da edição congelada mais próxima (a barra lateral
+  mostra qual). Ao terminar a edição: `python congelar_calibracao.py <edição>`. Depois de corrigir
+  dados de uma edição já congelada: `python congelar_calibracao.py <edição> --sobrescrever`
+  (as notas dela mudam, de propósito).
+- Mudou os pesos de `score_linha`/`score_goleiro`? Aumente `VERSAO_FORMULA` (`calibracao.py`) e
+  congele todas as edições de novo; até lá o app mostra notas provisórias.
+- Radar, selos e evolução comparam goleiros só com goleiros e linha só com linha; com menos de
+  `MIN_JOGOS_SELO` jogos o selo é "Em avaliação".
 
 ## Regras do projeto
 

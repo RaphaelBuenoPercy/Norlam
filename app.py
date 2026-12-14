@@ -35,7 +35,7 @@ st.title("📊 Estatísticas do Campeonato")
 if B.MULTI:
     eds = ", ".join(f"{e}ª" for e in disponiveis)
     st.caption(f"📚 Todas as edições juntas ({eds}). Os totais somam as edições e a nota de "
-               "cada jogo é calculada em relação ao conjunto de todos os jogos. "
+               "cada jogo usa a calibração congelada da edição dele. "
                "Quem mudou de time mostra o time mais recente.")
 else:
     st.caption(f"🏟️ {B.EDICAO}ª edição")

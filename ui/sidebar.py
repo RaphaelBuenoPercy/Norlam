@@ -57,6 +57,7 @@ def barra_lateral(disponiveis):
 
         st.caption(f"{n_jogos} jogos · {len(jogadores_lista)} jogadores")
         painel_qualidade(B)
+        st.caption(B.descricao_calibracao())
         st.divider()
 
         time_filtro = st.selectbox("Time", ["Todos"] + times_lista)
