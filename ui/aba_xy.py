@@ -63,13 +63,10 @@ def aba_xy(B, escopo, disponiveis):
     n_jogos = dados[["edicao", "jogo_num"]].drop_duplicates().shape[0]
 
     # ---------- números calculados só sobre o recorte escolhido ----------
-    minimo = st.number_input("Mínimo de tentativas para entrar nas porcentagens",
-                             min_value=0, max_value=100, value=3, step=1)
-
     indices = Bx.features_por_jogador(dados)
     medias_jogo = Bx.stats_por_jogo(dados)
     pct, tentativas = Bx.tabela_porcentagens(dados)
-    pct = pct.where(tentativas >= minimo) * 100          # em %, vazio se poucas tentativas
+    pct = pct * 100   # em %; o mínimo de tentativas é aplicado em cada eixo, mais abaixo
     mapa = Bx.montar_mapas_de_times(dados)[0]
 
     if goleiros:
@@ -104,9 +101,30 @@ def aba_xy(B, escopo, disponiveis):
     times_disp = sorted(t for t in tabela["time"].unique() if t)
     times_sel = g3.multiselect("Times", times_disp, default=times_disp)
 
-    df_plot = tabela[tabela["time"].isin(times_sel)]
+    # mínimo de tentativas de cada eixo: só aparece (e só vale) quando o eixo é uma porcentagem
+    m1, m2, _ = st.columns([1, 1, 1])
+    minimos = {}
+    for coluna, eixo, nome in ((m1, x_axis, "X"), (m2, y_axis, "Y")):
+        minimos[nome] = 0
+        if eixo in Bx.PORCENTAGENS:
+            minimos[nome] = int(coluna.number_input(
+                f"Mínimo de tentativas (eixo {nome})", min_value=0, max_value=100, value=3, step=1,
+                key=f"xy_min_{nome.lower()}"))
+
+    df_plot = tabela[tabela["time"].isin(times_sel)].copy()
     total_antes = len(df_plot)
-    df_plot = df_plot.dropna(subset=[x_axis, y_axis])
+
+    def valores_do_eixo(eixo, minimo):
+        """Valores do eixo; quem tentou menos que o mínimo fica vazio (sai do gráfico)."""
+        valores = df_plot[eixo]
+        if eixo in Bx.PORCENTAGENS and minimo:
+            valores = valores.where(tentativas[eixo].reindex(df_plot.index).fillna(0) >= minimo)
+        return valores
+
+    # colunas próprias de cada eixo: X e Y podem ser a mesma porcentagem com mínimos diferentes
+    df_plot["__x"] = valores_do_eixo(x_axis, minimos["X"])
+    df_plot["__y"] = valores_do_eixo(y_axis, minimos["Y"])
+    df_plot = df_plot.dropna(subset=["__x", "__y"])
     fora = total_antes - len(df_plot)
 
     desc_edicoes = ", ".join(f"{e}ª" for e in sorted(edicoes_sel))
@@ -119,8 +137,9 @@ def aba_xy(B, escopo, disponiveis):
         return
 
     fig = px.scatter(
-        df_plot, x=x_axis, y=y_axis, color="time", text="jogador",
+        df_plot, x="__x", y="__y", color="time", text="jogador",
         color_discrete_map=COR_PLOT, hover_name="jogador",
+        labels={"__x": rotulo_eixo(x_axis), "__y": rotulo_eixo(y_axis)},
         title=f"{rotulo_eixo(x_axis)} vs {rotulo_eixo(y_axis)}",
     )
     fig.update_traces(
@@ -128,8 +147,8 @@ def aba_xy(B, escopo, disponiveis):
         marker=dict(size=11, opacity=0.95, line=dict(width=1, color="white")),
     )
     # linhas tracejadas na média, para ver quem está acima/abaixo
-    fig.add_vline(x=df_plot[x_axis].mean(), line_dash="dot", opacity=0.35)
-    fig.add_hline(y=df_plot[y_axis].mean(), line_dash="dot", opacity=0.35)
+    fig.add_vline(x=df_plot["__x"].mean(), line_dash="dot", opacity=0.35)
+    fig.add_hline(y=df_plot["__y"].mean(), line_dash="dot", opacity=0.35)
     fig.update_layout(
         xaxis_title=rotulo_eixo(x_axis),
         yaxis_title=rotulo_eixo(y_axis),

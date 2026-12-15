@@ -69,6 +69,14 @@ class RecordesMixin:
             return g[stat].mean()
         return g[stat].sum()
 
+    def _tentativas(self, j, chaves, stat):
+        """Tentativas por grupo (o total que a porcentagem divide: ex. dribles tentados para
+        % de dribles). None se a estatística não é uma porcentagem."""
+        if stat not in PORCENTAGENS:
+            return None
+        g = j.groupby(chaves)
+        return sum(g[c].sum() for c in PORCENTAGENS[stat][1])
+
     def _validar_stat(self, stat, com_porcentagens):
         validas = STATS_RECORDE + (list(PORCENTAGENS) if com_porcentagens else [])
         if stat not in validas:
@@ -100,8 +108,10 @@ class RecordesMixin:
         }).reset_index(drop=True)
 
     def recordes_edicao(self, stat, modo="total", min_jogos=1, posicoes=None, fase=None,
-                        time=None, top_n=10):
-        """Maiores marcas de um jogador em uma única edição (soma, média ou porcentagem)."""
+                        time=None, top_n=10, min_tentativas=0):
+        """Maiores marcas de um jogador em uma única edição (soma, média ou porcentagem).
+        Nas porcentagens, min_tentativas descarta quem tentou pouco (1 de 1 não é 100% de recorde);
+        o resultado ganha a coluna `tentativas`."""
         self._validar_stat(stat, com_porcentagens=True)
         if self.df.empty:
             return pd.DataFrame(columns=COLUNAS_EDICAO)
@@ -114,20 +124,28 @@ class RecordesMixin:
             "time": g["time"].agg(lambda s: s.mode().iloc[0]),
             "jogos": g.size(),
             "valor": self._agregar(j, chaves, stat, modo),
-        }).reset_index()
+        })
+        tentativas = self._tentativas(j, chaves, stat)
+        if tentativas is not None:
+            tabela["tentativas"] = tentativas
+        tabela = tabela.reset_index()
 
         tabela = tabela[(tabela["jogos"] >= min_jogos) & (tabela["valor"] > 0)]
+        if tentativas is not None:
+            tabela = tabela[tabela["tentativas"] >= min_tentativas]
         tabela = tabela.sort_values(["valor", "jogos", "edicao", "nome_jogador"],
                                     ascending=[False, False, True, True])
         if top_n is not None:
             tabela = tabela.head(top_n)
 
         tabela["edicao"] = tabela["edicao"].astype(int)
-        return tabela.rename(columns={"nome_jogador": "jogador"})[COLUNAS_EDICAO].reset_index(drop=True)
+        colunas = COLUNAS_EDICAO + (["tentativas"] if tentativas is not None else [])
+        return tabela.rename(columns={"nome_jogador": "jogador"})[colunas].reset_index(drop=True)
 
     def recordes_todos_tempos(self, stat, modo="total", min_jogos=1, posicoes=None, fase=None,
-                              time=None, top_n=10):
-        """Maiores marcas acumuladas no escopo carregado (carreira, quando há várias edições)."""
+                              time=None, top_n=10, min_tentativas=0):
+        """Maiores marcas acumuladas no escopo carregado (carreira, quando há várias edições).
+        Nas porcentagens, min_tentativas descarta quem tentou pouco e o resultado ganha `tentativas`."""
         self._validar_stat(stat, com_porcentagens=True)
         if self.df.empty:
             return pd.DataFrame(columns=COLUNAS_TODOS_TEMPOS)
@@ -141,14 +159,21 @@ class RecordesMixin:
         tabela = pd.DataFrame({
             "jogos": j.groupby("nome_jogador").size(),
             "valor": self._agregar(j, "nome_jogador", stat, modo),
-        }).reset_index()
+        })
+        tentativas = self._tentativas(j, "nome_jogador", stat)
+        if tentativas is not None:
+            tabela["tentativas"] = tentativas
+        tabela = tabela.reset_index()
         tabela["time"] = tabela["nome_jogador"].map(lambda n: atual[n].capitalize())
         tabela["edicoes"] = tabela["nome_jogador"].map(
             lambda n: ", ".join(f"{e}ª" for e, _ in historico[n]))
 
         tabela = tabela[(tabela["jogos"] >= min_jogos) & (tabela["valor"] > 0)]
+        if tentativas is not None:
+            tabela = tabela[tabela["tentativas"] >= min_tentativas]
         tabela = tabela.sort_values(["valor", "jogos", "nome_jogador"], ascending=[False, False, True])
         if top_n is not None:
             tabela = tabela.head(top_n)
 
-        return tabela.rename(columns={"nome_jogador": "jogador"})[COLUNAS_TODOS_TEMPOS].reset_index(drop=True)
+        colunas = COLUNAS_TODOS_TEMPOS + (["tentativas"] if tentativas is not None else [])
+        return tabela.rename(columns={"nome_jogador": "jogador"})[colunas].reset_index(drop=True)

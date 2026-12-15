@@ -179,6 +179,14 @@ def cenarios():
         lista.append((f"{escopo}|confronto", {**base, "Time A": nomes_times[0], "Time B": nomes_times[-1]}))
         lista.append((f"{escopo}|confronto igual", {**base, "Time A": nomes_times[0], "Time B": nomes_times[0]}))
 
+        for secao in (secoes[1], secoes[2]):
+            lista.append((f"{escopo}|{secao} min tentativas", {**base, "Seção": secao,
+                          "Estatística do recorde": "pct_dribles", "Mínimo de tentativas (porcentagens)": 8}))
+        lista.append((f"{escopo}|xy minimos", {**base, "Eixo X": "pct_passes", "Eixo Y": "pct_dribles",
+                      "Mínimo de tentativas (eixo X)": 20, "Mínimo de tentativas (eixo Y)": 6}))
+        lista.append((f"{escopo}|xy mesma porcentagem", {**base, "Eixo X": "pct_passes", "Eixo Y": "pct_passes",
+                      "Mínimo de tentativas (eixo X)": 5, "Mínimo de tentativas (eixo Y)": 40}))
+
         lista.append((f"{escopo}|recorde sem resultado", {**base, "Seção": secoes[0], "Estatística do recorde": "gols",
                       "Posições (vazio = todas)": ["GOL"], "Fase dos jogos": "Mata-Mata"}))
     return lista
