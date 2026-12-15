@@ -117,8 +117,7 @@ def _mostrar(B, resultado, filtros, secao):
             "ADVERSÁRIO",
             "PLACAR",
             "ED.",
-            "RODADA",
-            "FASE",
+            "ETAPA",
             rotulo.upper(),
         ]
         linhas = [
@@ -129,8 +128,7 @@ def _mostrar(B, resultado, filtros, secao):
                 r["adversario"],
                 r["placar"],
                 f"{r['edicao']}ª",
-                r["rodada"],
-                r["fase"],
+                r["etapa"],
                 f"<b>{v}</b>",
             ]
             for k, (r, v) in enumerate(
