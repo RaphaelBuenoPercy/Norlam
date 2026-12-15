@@ -118,6 +118,12 @@ def _ler(edicao):
     return padronizar_rodada(converter_numeros(dados))
 
 
+def pasta_da_edicao(edicao):
+    """Pasta onde está o csv da edição (nela ficam também os arquivos da edição, como a seleção)."""
+    caminho = _localizar(edicao)
+    return None if caminho is None else caminho.parent
+
+
 def edicoes_disponiveis():
     """Edições que têm csv e pelo menos um jogo lançado."""
     ok = []

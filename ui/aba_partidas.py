@@ -3,7 +3,7 @@
 import pandas as pd
 import streamlit as st
 
-from .componentes import chip_time, html, tabela_vs
+from .componentes import barras_confronto, chip_time, html, tabela_vs
 from .config import COR_NOTA
 
 
@@ -67,6 +67,11 @@ def aba_partidas(B):
                   for col, rot, maior, fmt in COLETIVO_PARTIDA]
         v = tabela_vs(chip_time(ta), chip_time(tb), linhas)
         st.caption(f"{ta} vence em {v[0]} números · {tb} vence em {v[1]} · empates: {v[2]}")
+
+        st.markdown("##### 📊 Quem teve mais de cada coisa")
+        barras_confronto(ta, tb, [(rot, c.loc[ta, col], c.loc[tb, col])
+                                  for col, rot, _, fmt in COLETIVO_PARTIDA if fmt != "pct"])
+        st.caption("Cada barra mostra a fatia de cada time no total da estatística (o número é o valor do time).")
 
     # ---------- box score ----------
     st.markdown("##### 📋 Box score (por nota)")

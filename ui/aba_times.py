@@ -3,12 +3,63 @@
 import pandas as pd
 import streamlit as st
 
-from .componentes import chip_time, grid_cards, html
+from .componentes import barras_confronto, chip_time, grid_cards, html
 
 
 # =========================================================
 # ABA - TIMES
 # =========================================================
+
+def _confronto(B):
+    """Confronto direto: jogos entre dois times, campanha e participação em cada estatística."""
+    st.markdown("##### ⚔️ Confronto entre times")
+    times = B.times_disponiveis()
+    if len(times) < 2:
+        st.info("São precisos pelo menos dois times para o confronto.")
+        return
+
+    c1, c2 = st.columns(2)
+    ta = c1.selectbox("Time A", times, key="confronto_time_a")
+    tb = c2.selectbox("Time B", times, index=1, key="confronto_time_b")
+
+    if ta == tb:
+        st.info("Escolha dois times diferentes.")
+        return
+
+    r = B.confronto_times(ta, tb)
+    if r["resumo"] is None:
+        st.info(f"{ta} e {tb} ainda não se enfrentaram.")
+        return
+
+    s = r["resumo"]
+    html(f"""
+    <div class='nl-hero nl-hero-mini'>
+      <div>
+        <div class='nome'>{chip_time(ta)} × {chip_time(tb)}</div>
+        <div class='meta'><span class='nl-chip'>{s['jogos']} jogo(s)</span></div>
+        <div class='selo'>{ta}: <b>{s['vitorias_a']}V</b> · {s['empates']}E · {s['vitorias_b']}D
+          &nbsp;|&nbsp; {tb}: <b>{s['vitorias_b']}V</b></div>
+      </div>
+      <div class='nl-nota'>
+        <div class='valor'>{s['gols_a']} x {s['gols_b']}</div>
+        <div class='rotulo'>GOLS</div>
+      </div>
+    </div>
+    """)
+
+    j = r["jogos"]
+    st.dataframe(pd.DataFrame({
+        "Ed.": j["edicao"].map(lambda e: f"{int(e)}ª"), "Etapa": j["etapa"],
+        "Placar": [f"{ta} {int(a)} x {int(b)} {tb}" for a, b in zip(j["gols_a"], j["gols_b"])],
+        "Resultado": j["resultado"].map(lambda x: "Empate" if x == "Empate" else f"Vitória do {x}"),
+    }), hide_index=True)
+
+    c = r["coletivo"]
+    barras_confronto(ta, tb, [(B.nome_bonito(col), c.loc[ta, col], c.loc[tb, col]) for col in c.columns])
+    st.caption("Soma de todos os jogos entre os dois times"
+               + (" (todas as edições)." if B.MULTI else ".")
+               + " A barra mostra a fatia de cada time; o número é o total do time.")
+
 
 def aba_times(B):
     # ---------- classificação ----------
@@ -83,3 +134,6 @@ def aba_times(B):
     st.dataframe(tabela_el, hide_index=True)
     if B.MULTI:
         st.caption("Números só dos jogos pelo time escolhido.")
+
+    st.divider()
+    _confronto(B)

@@ -48,3 +48,10 @@ STATS_RECORDE = [
 def rotulo_etapa(fase, etapa):
     """Texto curto da etapa de um jogo: "Rodada 1 · Grupos", "Semifinal", "3º lugar", "Final"."""
     return f"{etapa} · Grupos" if fase == "Grupos" else etapa
+
+
+# seleções (da rodada e da edição): 1 goleiro + 6 jogadores de linha (jogo de 7)
+TAMANHO_SELECAO_LINHA = 6
+
+# ordem das posições de linha na seleção, da defesa para o ataque
+ORDEM_POSICOES = ["Fixo", "Ala", "Meia", "Pivô", "Atacante"]

@@ -4,6 +4,7 @@ import streamlit as st
 
 from norlam import TODAS
 
+from .admin import painel_admin
 from .componentes import lista_jogadores, rotulo_jogador
 from .dados import carregar_base
 
@@ -78,5 +79,7 @@ def barra_lateral(disponiveis):
             st.cache_resource.clear()
             st.cache_data.clear()
             st.rerun()
+
+        painel_admin()
 
     return escopo, B, jogador

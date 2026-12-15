@@ -6,6 +6,7 @@ import plotly.express as px
 
 from .componentes import estilo_grafico, html, time_do
 from .config import CORES_CHIP, COR_PLOT
+from .selecoes import secao_selecoes
 
 
 @st.cache_data(show_spinner=False)
@@ -55,9 +56,12 @@ def aba_rankings(B, escopo):
         lista_ranking(B, "📊 Nota média", r_nota, casas=2)
 
     st.divider()
+    secao_selecoes(B)
+
+    st.divider()
     st.markdown("##### 📊 Ranking por estatística")
 
-    f1, f2, f3 = st.columns([1.3, 1.4, 1])
+    f1, f2, f3, f4 = st.columns([1.3, 1.4, 1, 0.8])
     posicao = f1.radio("Posição", ["Jogadores de linha", "Goleiros"], horizontal=True,
                        key="rankings_posicao")
     goleiros = posicao == "Goleiros"
@@ -105,7 +109,10 @@ def aba_rankings(B, escopo):
     if stat.startswith("pct_"):
         ranking = ranking * 100
 
-    ranking = ranking.head(10)
+    # os rótulos desta caixa são próprios (a aba Recordes tem uma "Quantos mostrar")
+    quantos = int(f4.number_input("Mostrar no ranking", min_value=3, max_value=50, value=10, step=1,
+                                  key="rankings_quantos"))
+    ranking = ranking.head(quantos)
 
     if ranking.empty:
         st.info("Ainda não há dados para este ranking.")

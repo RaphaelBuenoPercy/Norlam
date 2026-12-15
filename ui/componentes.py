@@ -1,9 +1,10 @@
 """Peças visuais reutilizadas pelas abas (cartões, chips, tabelas lado a lado, gráficos)."""
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-from .config import CORES_CHIP, COR_NOTA, MENOR_MELHOR, PCT_CARTAO
+from .config import CORES_CHIP, COR_NOTA, COR_PLOT, MENOR_MELHOR, PCT_CARTAO
 
 
 def html(txt):
@@ -211,6 +212,33 @@ def tabela_vs(cab_a, cab_b, linhas):
     html(f"<table class='nl-vs'>{cabecalho}{corpo}</table>")
 
     return vitorias
+
+
+def barras_confronto(time_a, time_b, linhas):
+    """Barras proporcionais (100%) entre dois times, uma por estatística.
+    linhas: (rótulo, valor do time A, valor do time B). Estatística zerada para os dois fica vazia."""
+    linhas = list(linhas)
+    rotulos = [r for r, _, _ in linhas][::-1]          # a primeira linha fica no topo
+
+    def parte(valores, outros):
+        return [v / (v + o) * 100 if (v + o) else 0 for v, o in zip(valores, outros)]
+
+    a = [x for _, x, _ in linhas][::-1]
+    b = [x for _, _, x in linhas][::-1]
+
+    fig = go.Figure()
+    for time, valores, outros in ((time_a, a, b), (time_b, b, a)):
+        cor = COR_PLOT.get(time, "gray")
+        fig.add_trace(go.Bar(
+            y=rotulos, x=parte(valores, outros), orientation="h", name=time,
+            marker=dict(color=cor, line=dict(color="white", width=1)),
+            text=[f"{v:g}" for v in valores], textposition="inside", insidetextanchor="middle",
+            textfont=dict(color="black" if cor == "white" else "white", size=14),
+            hovertemplate="%{y}: %{text} (%{x:.0f}%)<extra>" + time + "</extra>"))
+    fig.update_layout(barmode="stack", legend=dict(orientation="h", y=1.02, x=0))
+    fig.update_xaxes(range=[0, 100], ticksuffix="%", title=None)
+    fig.update_yaxes(title=None)
+    st.plotly_chart(estilo_grafico(fig, 90 + 38 * len(linhas)))
 
 
 def lista_jogadores(B):

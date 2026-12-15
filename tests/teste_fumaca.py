@@ -36,6 +36,7 @@ class FakeSt(Dummy):
     def __init__(self, escolhas):
         self.escolhas, self.opcoes, self.html = escolhas, {}, []
         self._ids, self._keys = set(), set()
+        self.session_state = {}
 
     def _registrar(self, tipo, rotulo, *partes, **kwargs):
         """Como o Streamlit: o ID do widget vem do tipo + parâmetros. Dois widgets com o mesmo
@@ -72,6 +73,9 @@ class FakeSt(Dummy):
     def number_input(self, rotulo, min_value=None, max_value=None, value=0, **k):
         self._registrar("number_input", rotulo, min_value, max_value, value, **k)
         return self.escolhas.get(rotulo, value)
+    def text_input(self, rotulo, value="", **k):
+        self._registrar("text_input", rotulo, value, **k)
+        return self.escolhas.get(rotulo, value)
     def checkbox(self, rotulo, value=False, **k):
         self._registrar("checkbox", rotulo, value, **k)
         return self.escolhas.get(rotulo, value)
@@ -105,6 +109,7 @@ class FakeCol(Dummy):
 def rodar(escolhas):
     for m in [k for k in sys.modules if k.split(".")[0] in ("app", "norlam", "ui")]:
         sys.modules.pop(m)                          # o app é reexecutado do zero a cada cenário
+    os.environ["NORLAM_ADMIN_SENHA"] = "senha-de-teste"   # habilita o modo admin nos cenários
     fake = FakeSt(escolhas)
     px, go, plotly = MagicMock(), MagicMock(), MagicMock()
     plotly.express, plotly.graph_objects = px, go
@@ -161,6 +166,19 @@ def cenarios():
         lista.append((f"{escopo}|recorde filtrado", {**base, "Seção": secoes[1], "Estatística do recorde": "ga",
                       "Time (nos jogos)": times[0], "Fase dos jogos": "Grupos",
                       "Posições (vazio = todas)": fake.opcoes["Posições (vazio = todas)"][:1]}))
+        # rankings: quantos mostrar; seleções; comparar por média/total; confronto entre times
+        lista.append((f"{escopo}|ranking 30", {**base, "Mostrar no ranking": 30}))
+        rodadas = fake.opcoes["Rodada"]
+        for k in (rodadas[0], rodadas[-1]):
+            lista.append((f"{escopo}|selecao rodada {k}", {**base, "Rodada": k}))
+        lista.append((f"{escopo}|selecao edicao", {**base, "Tipo de seleção": "Da edição"}))
+        lista.append((f"{escopo}|selecao edicao admin", {**base, "Tipo de seleção": "Da edição",
+                      "Senha de admin": "senha-de-teste"}))
+        lista.append((f"{escopo}|comparar total", {**base, "Valores da tabela": "Total"}))
+        nomes_times = fake.opcoes["Time A"]
+        lista.append((f"{escopo}|confronto", {**base, "Time A": nomes_times[0], "Time B": nomes_times[-1]}))
+        lista.append((f"{escopo}|confronto igual", {**base, "Time A": nomes_times[0], "Time B": nomes_times[0]}))
+
         lista.append((f"{escopo}|recorde sem resultado", {**base, "Seção": secoes[0], "Estatística do recorde": "gols",
                       "Posições (vazio = todas)": ["GOL"], "Fase dos jogos": "Mata-Mata"}))
     return lista

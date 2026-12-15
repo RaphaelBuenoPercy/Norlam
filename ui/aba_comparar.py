@@ -6,13 +6,20 @@ from .componentes import estilo_grafico, hero, lista_jogadores, rotulo_jogador, 
 from .config import MENOR_MELHOR, PCT_GOLEIRO, PCT_LINHA
 
 
-def tabela_versus(B, j1, j2):
-    t1, t2 = B.stats_total(j1), B.stats_total(j2)
+MODOS = ["Média por jogo", "Total"]
+
+
+def tabela_versus(B, j1, j2, modo=MODOS[0]):
+    """modo: "Média por jogo" (justo quando um jogou mais partidas) ou "Total"."""
+    por_jogo = modo == MODOS[0]
+    t1, t2 = (B.medias(j1), B.medias(j2)) if por_jogo else (B.stats_total(j1), B.stats_total(j2))
+    casas = 2 if por_jogo else 0
     p1, p2 = B.tabela_pct.loc[j1] * 100, B.tabela_pct.loc[j2] * 100
 
-    linhas = [("Nota Média", B.nota_media(j1), B.nota_media(j2), True, 2)]
+    linhas = [("Jogos", len(B.get_jogador(j1)), len(B.get_jogador(j2)), None, 0),
+              ("Nota Média", B.nota_media(j1), B.nota_media(j2), True, 2)]
     for c in t1.index:
-        linhas.append((B.nome_bonito(c), t1[c], t2.get(c, 0), c not in MENOR_MELHOR, 0))
+        linhas.append((B.nome_bonito(c), t1[c], t2.get(c, 0), c not in MENOR_MELHOR, casas))
     linhas.append("PORCENTAGENS")
     for k in (PCT_GOLEIRO if B.eh_goleiro(j1) else PCT_LINHA):
         linhas.append((B.nome_bonito(k), p1[k], p2[k], k not in MENOR_MELHOR, "pct"))
@@ -49,6 +56,8 @@ def aba_comparar(B, jogador_base):
     with h2:
         hero(B, j2, mini=True)
 
+    modo = st.radio("Valores da tabela", MODOS, horizontal=True, key="comparar_modo")
+
     col_radar, col_tab = st.columns([1, 1])
 
     with col_radar:
@@ -57,6 +66,6 @@ def aba_comparar(B, jogador_base):
             st.plotly_chart(estilo_grafico(fig, 480))
 
     with col_tab:
-        v = tabela_versus(B, j1, j2)
+        v = tabela_versus(B, j1, j2, modo)
 
     st.caption(f"{j1} vence em {v[0]} estatísticas · {j2} vence em {v[1]} · empates: {v[2]}")

@@ -21,6 +21,8 @@ norlam/             dados e cálculos (não usa Streamlit)
   frivolities_atuacoes.py   curiosidades de um jogo (a maioria é uma linha numa tabela)
   frivolities_carreira.py   curiosidades ao longo do campeonato (somas, médias, nômades)
   partidas.py         lista de partidas e resumo de um jogo (MVP, box score)
+  selecoes.py         seleção da rodada (pelas notas) e da edição (votação, salva pelo admin)
+  confrontos.py       confronto direto entre dois times (jogos, campanha, números coletivos)
   textos.py           nome_bonito, cor_nota
 ui/                 interface (uma aba por arquivo)
   config.py           cores, categorias dos cartões, listas de porcentagens
@@ -29,9 +31,12 @@ ui/                 interface (uma aba por arquivo)
   sidebar.py          barra lateral (edição, time, jogador)
   dados.py            carregamento em cache de cada escopo
   aba_*.py            jogador, comparar, times, partidas, rankings, recordes, xy
+  selecoes.py         seção "Seleções" (usada na aba Rankings)
+  admin.py            modo admin (senha) usado para definir a seleção da edição
 tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~200 seleções
 tests/test_validacao.py testes (pytest) da validação e da padronização
 tests/test_notas.py     testes (pytest) da nota: calibração congelada, sem dependência entre jogos
+tests/test_selecoes.py  testes (pytest) das seleções e do confronto entre times
 congelar_calibracao.py  congela a calibração de uma edição (python congelar_calibracao.py 2)
 .streamlit/config.toml  tema escuro
 ```
@@ -73,6 +78,20 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   edição, jogo, time, jogador e mensagem) aparece na barra lateral. Regra nova do tipo "A não pode
   passar de B": uma linha em `REGRAS_LINHA` (`norlam/validacao.py`).
 
+## Seleções e modo admin
+
+- **Seleção da rodada**: automática (1 goleiro + os 6 jogadores de linha de maior nota na rodada).
+  A rodada 5 reúne o 3º lugar e a final.
+- **Seleção da edição**: escolhida por votação; o admin define em Rankings → Seleções → "Da edição".
+  Fica salva em `selecao_ed<N>.json`, **na mesma pasta do csv da edição** (ex.: `csvs\2\selecao_ed2.json`),
+  guardando o `id_jogador` de cada escolhido. Copie esse arquivo junto com o csv ao publicar o app.
+- **Admin**: senha em `ADMIN_SENHA` no `.streamlit/secrets.toml` (`ADMIN_SENHA = "..."`) ou na variável de
+  ambiente `NORLAM_ADMIN_SENHA`; o campo fica na barra lateral ("🔐 Admin"). Sem senha configurada,
+  ninguém edita. Em hospedagem com disco temporário (ex.: Streamlit Community Cloud) o arquivo se perde
+  ao reiniciar: salve a seleção no computador e envie o json junto com os csv.
+- **Confronto entre times**: aba Times (jogos entre os dois, campanha e barras de participação) e
+  gráfico de participação por jogo na aba Partidas.
+
 ## Nota (calibração congelada)
 
 - A nota de um jogo = score (fórmula em `notas.py`) → posição desse score na **referência congelada**
@@ -97,8 +116,7 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 - O Streamlit desenha todas as abas na mesma execução: dois widgets iguais (mesmo tipo, rótulo e
   opções) em abas diferentes dão `StreamlitDuplicateElementId`. Passe `key="<aba>_<nome>"` (ex.:
   `key="xy_posicao"`) em widgets que possam repetir. O teste de fumaça detecta esse erro.
-- Depois de mexer: `python tests/teste_fumaca.py` (precisa dar "N/N cenários ok") e
-  `python -m pytest tests/test_validacao.py`.
+- Depois de mexer: `python tests/teste_fumaca.py` (precisa dar "N/N cenários ok") e `python -m pytest tests`.
 
 ## Refatoração (antes → depois)
 
