@@ -6,7 +6,7 @@ import plotly.express as px
 
 from .componentes import estilo_grafico, html, time_do
 from .config import CORES_CHIP, COR_PLOT
-from .selecoes import secao_selecoes
+from .secao_selecoes import secao_selecoes
 
 
 @st.cache_data(show_spinner=False)

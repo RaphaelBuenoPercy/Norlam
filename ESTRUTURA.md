@@ -31,7 +31,7 @@ ui/                 interface (uma aba por arquivo)
   sidebar.py          barra lateral (edição, time, jogador)
   dados.py            carregamento em cache de cada escopo
   aba_*.py            jogador, comparar, times, partidas, rankings, recordes, xy
-  selecoes.py         seção "Seleções" (usada na aba Rankings)
+  secao_selecoes.py   seção "Seleções" (usada na aba Rankings)
   admin.py            modo admin (senha) usado para definir a seleção da edição
 tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~200 seleções
 tests/test_validacao.py testes (pytest) da validação e da padronização
