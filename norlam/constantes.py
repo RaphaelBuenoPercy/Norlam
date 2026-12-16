@@ -55,3 +55,26 @@ TAMANHO_SELECAO_LINHA = 6
 
 # ordem das posições de linha na seleção, da defesa para o ataque
 ORDEM_POSICOES = ["Fixo", "Ala", "Meia", "Pivô", "Atacante"]
+
+
+# ---------------------------------------------------------
+# CARTÃO DO JOGADOR
+# Além dos dois números fixos (gols e assistências; defesas e defesas difíceis para o goleiro),
+# o cartão mostra as 4 estatísticas em que o jogador aparece melhor na liga. Só entram
+# estatísticas "de acerto" (passes certos, não passes tentados) e que não são ruins de ter muito.
+# ---------------------------------------------------------
+FIXAS_CARTAO_LINHA = ["gols", "assists"]
+FIXAS_CARTAO_GOLEIRO = ["defesas", "defesas_dificies"]
+
+CANDIDATAS_CARTAO_LINHA = ["passes_certos", "chances_criadas", "pre_ast", "desarmes", "interceptacoes",
+                           "bloqueios", "posse_ganha", "chutes_no_gol", "boas_chances_convertidas", "dribles"]
+CANDIDATAS_CARTAO_GOLEIRO = ["passes_certos", "assists", "pre_ast", "desarmes", "interceptacoes",
+                             "bloqueios", "posse_ganha"]
+
+ROTULOS_CARTAO = {
+    "gols": "Gols", "assists": "Assistências", "defesas": "Defesas", "defesas_dificies": "Defesas difíceis",
+    "passes_certos": "Passes certos", "chances_criadas": "Chances criadas", "pre_ast": "Pré-assistências",
+    "desarmes": "Desarmes", "interceptacoes": "Interceptações", "bloqueios": "Bloqueios",
+    "posse_ganha": "Posse ganha", "chutes_no_gol": "Chutes no gol",
+    "boas_chances_convertidas": "Chances convertidas", "dribles": "Dribles certos",
+}

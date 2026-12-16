@@ -1,12 +1,15 @@
 """Imagem (PNG) do cartão do jogador e preparo da foto enviada. Não usa Streamlit.
 
-A fonte vem, nesta ordem, de: assets/fonte.ttf e assets/fonte-negrito.ttf (se você quiser uma
-fonte sua), fontes comuns do sistema (Windows/Linux/Mac) e a fonte embutida do Pillow."""
+A fonte vem, nesta ordem, de: assets/fonte.ttf e assets/fonte-negrito.ttf (vão junto com o projeto,
+para o cartão sair igual em qualquer máquina e no servidor), fontes comuns do sistema e, por último,
+a fonte embutida do Pillow, que não tem acentos (nesse caso o texto sai sem acento em vez de quebrado)."""
 
 import io
 import math
 import re
+import unicodedata
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
@@ -15,6 +18,7 @@ from .config import CORES_CHIP, COR_NOTA
 
 LARGURA, ALTURA = 1080, 1350          # 4:5, bom para WhatsApp e Instagram
 TAMANHO_FOTO = 512                    # lado da foto guardada (quadrada)
+LADO_MAX_FOTO = 1280                  # a foto enviada é reduzida a isso (guardada na sessão para reenquadrar)
 MAX_BYTES_FOTO = 8 * 1024 * 1024
 MAX_PIXELS_FOTO = 40_000_000
 
@@ -37,43 +41,58 @@ CORES_SELO = {"Matador": "#ff4d4d", "Maestro": "#9b59b6", "Controlador": "#3498d
               "Driblador": "#f1c40f", "Completo": "#e67e22", "Em avaliação": "#a0a6b2"}
 
 EIXOS_RADAR = ["Ataque", "Criação", "Passe", "Defesa", "Drible"]
-METRICAS = {
-    False: {"tiles": [("Gols", "gols"), ("Assistências", "assists"), ("G+A", "ga"),
-                      ("Chances criadas", "chances_criadas"), ("Desarmes", "desarmes"),
-                      ("Interceptações", "interceptacoes")],
-            "barras": [("Passes certos", "pct_passes"), ("Dribles certos", "pct_dribles"),
-                       ("Chutes no gol", "pct_chutes")]},
-    True: {"tiles": [("Defesas", "defesas"), ("Defesas difíceis", "defesas_dificies"),
-                     ("Tentativas de defesa", "tentativas_defesa"), ("Passes certos", "passes_certos"),
-                     ("Desarmes", "desarmes"), ("Interceptações", "interceptacoes")],
-           "barras": [("Defesas", "pct_defesas"), ("Defesas difíceis", "pct_defesas_dificeis"),
-                      ("Passes certos", "pct_passes")]},
+BARRAS = {
+    False: [("Passes certos", "pct_passes"), ("Dribles certos", "pct_dribles"), ("Chutes no gol", "pct_chutes")],
+    True: [("Defesas", "pct_defesas"), ("Defesas difíceis", "pct_defesas_dificeis"), ("Passes certos", "pct_passes")],
 }
+COR_OURO = (241, 196, 15)
 
 
 # ---------------------------------------------------------
 # foto
 # ---------------------------------------------------------
 
-def preparar_foto(bytes_imagem):
-    """Foto enviada -> PNG quadrado (recorte central) de TAMANHO_FOTO px. ValueError se não der."""
+def normalizar_foto(bytes_imagem):
+    """Foto enviada -> JPEG (bytes) sem recorte, girada como o celular indicou e com no máximo
+    LADO_MAX_FOTO px. É a base para enquadrar_foto. ValueError se não for uma imagem aceitável."""
     if len(bytes_imagem) > MAX_BYTES_FOTO:
         raise ValueError(f"A imagem é grande demais (máximo {MAX_BYTES_FOTO // (1024 * 1024)} MB).")
     try:
         imagem = Image.open(io.BytesIO(bytes_imagem))
         if imagem.width * imagem.height > MAX_PIXELS_FOTO:
             raise ValueError("A imagem tem pixels demais.")
-        imagem = ImageOps.exif_transpose(imagem)   # respeita a rotação do celular
+        imagem = ImageOps.exif_transpose(imagem)
         if imagem.mode in ("RGBA", "LA", "P"):
             imagem = imagem.convert("RGBA")
-            fundo = Image.new("RGBA", imagem.size, FUNDO_BASE + (255,))
-            imagem = Image.alpha_composite(fundo, imagem)
-        imagem = ImageOps.fit(imagem.convert("RGB"), (TAMANHO_FOTO, TAMANHO_FOTO), Image.LANCZOS)
+            imagem = Image.alpha_composite(Image.new("RGBA", imagem.size, FUNDO_BASE + (255,)), imagem)
+        imagem = imagem.convert("RGB")
+        imagem.thumbnail((LADO_MAX_FOTO, LADO_MAX_FOTO), Image.LANCZOS)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError):
         raise ValueError("Não consegui abrir esse arquivo como imagem (use PNG, JPG ou WebP).") from None
 
     saida = io.BytesIO()
-    imagem.save(saida, "PNG", optimize=True)
+    imagem.save(saida, "JPEG", quality=92)
+    return saida.getvalue()
+
+
+def enquadrar_foto(foto, horizontal=50, vertical=50, zoom=1.0):
+    """Recorta um quadrado da foto e devolve PNG (bytes) de TAMANHO_FOTO px.
+    horizontal e vertical (0 a 100) dizem para onde o quadrado vai (50 = centro; 0 = esquerda/topo);
+    zoom (1 a 4) aproxima: 1 usa o maior quadrado possível."""
+    try:
+        imagem = Image.open(io.BytesIO(foto)).convert("RGB")
+    except (UnidentifiedImageError, OSError):
+        raise ValueError("Foto inválida.") from None
+
+    largura, altura = imagem.size
+    zoom = min(max(float(zoom), 1.0), 4.0)
+    lado = min(largura, altura) / zoom
+    esquerda = (largura - lado) * min(max(float(horizontal), 0), 100) / 100
+    topo = (altura - lado) * min(max(float(vertical), 0), 100) / 100
+    recorte = imagem.crop((round(esquerda), round(topo), round(esquerda + lado), round(topo + lado)))
+
+    saida = io.BytesIO()
+    recorte.resize((TAMANHO_FOTO, TAMANHO_FOTO), Image.LANCZOS).save(saida, "PNG", optimize=True)
     return saida.getvalue()
 
 
@@ -81,15 +100,41 @@ def preparar_foto(bytes_imagem):
 # desenho
 # ---------------------------------------------------------
 
-def _fonte(tamanho, negrito=False):
+@lru_cache(maxsize=None)
+def _caminho_fonte(negrito):
     for caminho in (FONTES_NEGRITO if negrito else FONTES_NORMAL):
-        arquivo = PASTA_ASSETS / caminho if not Path(caminho).is_absolute() and ":" not in caminho else Path(caminho)
+        arquivo = Path(caminho) if (Path(caminho).is_absolute() or ":" in caminho) else PASTA_ASSETS / caminho
         if arquivo.is_file():
             try:
-                return ImageFont.truetype(str(arquivo), tamanho)
+                ImageFont.truetype(str(arquivo), 12)
+                return str(arquivo)
             except OSError:
                 continue
-    return ImageFont.load_default(tamanho)   # fonte embutida do Pillow (>= 10.1)
+    return None
+
+
+@lru_cache(maxsize=None)
+def _fonte(tamanho, negrito=False):
+    caminho = _caminho_fonte(negrito)
+    return ImageFont.truetype(caminho, tamanho) if caminho else ImageFont.load_default(tamanho)
+
+
+def _t(texto):
+    """Sem nenhuma fonte TrueType a fonte embutida do Pillow não tem acentos: tira os acentos."""
+    if _caminho_fonte(False) is not None:
+        return texto
+    texto = texto.replace("—", "-").replace("·", "-")
+    return unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode()
+
+
+class _Desenho(ImageDraw.ImageDraw):
+    """ImageDraw que passa todo texto por _t()."""
+
+    def text(self, xy, text, *args, **kwargs):
+        return super().text(xy, _t(text), *args, **kwargs)
+
+    def textlength(self, text, *args, **kwargs):
+        return super().textlength(_t(text), *args, **kwargs)
 
 
 def _hex(cor):
@@ -168,7 +213,7 @@ def _radar(base, centro, raio, valores, acento):
         o.ellipse([x - 9, y - 9, x + 9, y + 9], fill=acento + (255,))
     base.alpha_composite(sobreposicao)
 
-    d = ImageDraw.Draw(base)
+    d = _Desenho(base)
     for i, (rotulo, v) in enumerate(zip(EIXOS_RADAR, valores)):
         angulo = -math.pi / 2 + 2 * math.pi * i / 5
         x, y = cx + (raio + 62) * math.cos(angulo), cy + (raio + 52) * math.sin(angulo)
@@ -191,7 +236,7 @@ def _numero(v):
 
 
 def gerar_cartao(dados, foto_png=None):
-    """PNG (bytes) do cartão. dados: o dict de B.dados_cartao(); foto_png: bytes de preparar_foto()."""
+    """PNG (bytes) do cartão. dados: o dict de B.dados_cartao(); foto_png: bytes de enquadrar_foto()."""
     goleiro = dados["goleiro"]
     time = dados["time"]
     acento = _hex(ACENTOS.get(time, ACENTO_PADRAO))
@@ -199,7 +244,7 @@ def gerar_cartao(dados, foto_png=None):
     cor_nota = _hex(COR_NOTA[dados["cor_nota"]])
 
     base = _fundo().convert("RGBA")
-    d = ImageDraw.Draw(base)
+    d = _Desenho(base)
     margem = 60
 
     # faixa do time e cabeçalho
@@ -238,8 +283,7 @@ def gerar_cartao(dados, foto_png=None):
         x += _largura(d, parte, _fonte(40, True))
 
     d.text((x0, 440), f"{dados['nota']:.2f}", font=_fonte(130, True), fill=cor_nota, anchor="ls")
-    d.text((x0 + 330, 400), "NOTA MÉDIA", font=_fonte(30, True), fill=TEXTO_SUAVE, anchor="lm")
-    d.text((x0 + 330, 438), "de 3 a 10", font=_fonte(26), fill=TEXTO_SUAVE, anchor="lm")
+    d.text((x0 + 330, 420), "NOTA MÉDIA", font=_fonte(30, True), fill=TEXTO_SUAVE, anchor="lm")
 
     # painel da esquerda: radar (linha) ou destaque de defesas (goleiro)
     top = 510
@@ -254,22 +298,24 @@ def gerar_cartao(dados, foto_png=None):
     else:
         radar = dados.get("radar") or {}
         _radar(base, (330, top + 258), 150, [radar.get(e, 0) for e in EIXOS_RADAR], acento)
-        d = ImageDraw.Draw(base)
+        d = _Desenho(base)
 
-    # painel da direita: 6 números
-    tiles = METRICAS[goleiro]["tiles"]
-    for k, (rotulo, chave) in enumerate(tiles):
+    # painel da direita: gols e assistências (ou defesas) + onde o jogador aparece melhor na liga
+    for k, t in enumerate(dados["destaques"][:6]):
         col, lin = k % 2, k // 2
         tx, ty = 640 + col * 200, top + lin * 165
         d.rounded_rectangle([tx, ty, tx + 190, ty + 150], radius=24, fill=PAINEL)
-        d.text((tx + 95, ty + 62), _numero(dados["totais"].get(chave, 0)), font=_fonte(68, True), fill=TEXTO, anchor="mm")
-        d.text((tx + 95, ty + 116), rotulo, font=_ajustar(d, rotulo, 26, 170, negrito=False, minimo=18),
+        d.text((tx + 95, ty + 48), _numero(t["valor"]), font=_fonte(62, True), fill=TEXTO, anchor="mm")
+        d.text((tx + 95, ty + 92), t["rotulo"], font=_ajustar(d, t["rotulo"], 26, 172, negrito=False, minimo=18),
                fill=TEXTO_SUAVE, anchor="mm")
+        if t["posicao"]:
+            cor = COR_OURO if t["posicao"] == 1 else acento if t["posicao"] <= 3 else TEXTO_SUAVE
+            d.text((tx + 95, ty + 124), f"#{t['posicao']} de {t['de']}", font=_fonte(24, True), fill=cor, anchor="mm")
 
     # barras de eficiência
     by = top + 540
     d.rounded_rectangle([margem, by - 40, LARGURA - margem, by + 205], radius=28, fill=PAINEL)
-    for k, (rotulo, chave) in enumerate(METRICAS[goleiro]["barras"]):
+    for k, (rotulo, chave) in enumerate(BARRAS[goleiro]):
         _barra(d, margem + 40, by + 16 + k * 70, LARGURA - 2 * margem - 80, rotulo, dados["pct"].get(chave), acento)
 
     d.text((LARGURA / 2, ALTURA - 40), f"NorlamScore · {date.today().strftime('%d/%m/%Y')}",

@@ -90,11 +90,15 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   (semifinais → final, com o 3º lugar junto da final). Etapa ainda não jogada aparece como "a definir"
   quando as semifinais já aconteceram; o campeão sai do vencedor da final.
 - **Cartão do jogador** (Jogador → 🪪 Cartão): PNG 1080x1350 para WhatsApp/Instagram. O jogador pode
-  **enviar uma foto** (ela é recortada em quadrado e usada só naquele cartão, sem ser guardada). O admin
+  **enviar uma foto** e escolher o enquadramento (posição horizontal, vertical e zoom); ela é usada só
+  naquele cartão, sem ser guardada. Os números do cartão são gols e assistências (defesas e defesas
+  difíceis, para goleiro) e as **4 estatísticas em que o jogador aparece melhor na liga**, com a posição
+  dele (ex.: "#3 de 24"); só entram estatísticas de acerto (passes certos, não passes tentados). O admin
   pode **guardar** a foto do jogador em `fotos/<id_jogador>.png` (pasta ao lado de `csvs`); a foto
   guardada vale para todas as edições e aparece sozinha nos próximos cartões.
-- **Fonte do cartão**: usa fontes do sistema (Segoe UI/Arial no Windows, DejaVu/Liberation no Linux) ou
-  a fonte embutida do Pillow. Para uma fonte sua, coloque `assets/fonte.ttf` e `assets/fonte-negrito.ttf`.
+- **Fonte do cartão**: vem em `assets/fonte.ttf` e `assets/fonte-negrito.ttf` (DejaVu Sans, licença em
+  `assets/LICENCA-fonte-DejaVu.txt`). **Essa pasta precisa ir para o repositório**: o servidor do Streamlit
+  Cloud não tem as fontes do sistema e sem ela os acentos quebram. Para outra fonte, troque esses dois arquivos.
 
 ## Seleções e modo admin
 

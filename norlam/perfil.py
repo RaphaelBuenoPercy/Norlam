@@ -3,7 +3,8 @@
 import pandas as pd
 import numpy as np
 
-from .constantes import MIN_JOGOS_SELO
+from .constantes import (CANDIDATAS_CARTAO_GOLEIRO, CANDIDATAS_CARTAO_LINHA, FIXAS_CARTAO_GOLEIRO,
+                         FIXAS_CARTAO_LINHA, MIN_JOGOS_SELO, ROTULOS_CARTAO)
 
 
 class PerfilMixin:
@@ -138,6 +139,31 @@ class PerfilMixin:
         # 🎭 HÍBRIDO
         return f"{top_nome.split()[0]} + {ordenado[1][0].split()[0]}"
 
+    def destaques_cartao(self, nome, quantos=4):
+        """Os números do cartão: 2 fixos (gols e assistências; defesas e defesas difíceis para goleiro)
+        e as `quantos` estatísticas em que o jogador aparece melhor na liga (posição pela média por
+        jogo, entre jogadores da mesma função; empate: quem mais se destaca da média). Cada item:
+        rotulo, valor (total), posicao (None se zerado) e de (quantos jogadores na comparação)."""
+        goleiro = bool(self.eh_goleiro(nome))
+        totais = self.stats_total(nome)
+        pool = [p for p in self.stats.index if self.eh_goleiro(p) == goleiro]
+
+        def item(coluna):
+            serie = self.stats.loc[pool, coluna]
+            posicao, z = None, 0.0
+            if nome in serie.index and serie[nome] > 0:
+                posicao = int(serie.rank(method="min", ascending=False)[nome])
+                desvio = serie.std()
+                z = float((serie[nome] - serie.mean()) / desvio) if desvio and desvio == desvio else 0.0
+            return {"coluna": coluna, "rotulo": ROTULOS_CARTAO[coluna], "valor": float(totais.get(coluna, 0)),
+                    "posicao": posicao, "de": len(pool), "z": z}
+
+        fixas = FIXAS_CARTAO_GOLEIRO if goleiro else FIXAS_CARTAO_LINHA
+        candidatas = CANDIDATAS_CARTAO_GOLEIRO if goleiro else CANDIDATAS_CARTAO_LINHA
+        melhores = sorted((i for i in map(item, candidatas) if i["posicao"] is not None),
+                          key=lambda i: (i["posicao"], -i["z"]))[:quantos]
+        return [item(c) for c in fixas] + melhores
+
     def dados_cartao(self, nome):
         """Tudo o que o cartão compartilhável do jogador precisa (sem layout nem imagem)."""
         jogos = self.get_jogador(nome)
@@ -156,6 +182,7 @@ class PerfilMixin:
             "cor_nota": self.cor_nota(nota),
             "selo": self.badge_jogador(nome) or "",
             "radar": None if goleiro else self.radar_dados(nome),
+            "destaques": self.destaques_cartao(nome),
             "totais": {k: float(v) for k, v in self.stats_total(nome).items()},
             "pct": {k: (None if v is None or v != v else float(v)) for k, v in pct.items()},
             "escopo": "Todas as edições" if self.MULTI else f"{self.EDICAO}ª edição",

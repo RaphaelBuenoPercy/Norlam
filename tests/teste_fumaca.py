@@ -13,6 +13,7 @@ import runpy
 import sys
 import traceback
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -78,7 +79,11 @@ class FakeSt(Dummy):
         return self.escolhas.get(rotulo, value)
     def file_uploader(self, rotulo, *a, **k):
         self._registrar("file_uploader", rotulo, *a, **k)
-        return None
+        dados = self.escolhas.get(rotulo)   # nos cenários, os bytes da "foto enviada"
+        return None if dados is None else SimpleNamespace(getvalue=lambda: dados)
+    def slider(self, rotulo, min_value=0, max_value=100, value=0, *a, **k):
+        self._registrar("slider", rotulo, min_value, max_value, value, **k)
+        return self.escolhas.get(rotulo, value)
     def checkbox(self, rotulo, value=False, **k):
         self._registrar("checkbox", rotulo, value, **k)
         return self.escolhas.get(rotulo, value)
@@ -107,6 +112,7 @@ class FakeCol(Dummy):
     def multiselect(self, *a, **k): return self._st.multiselect(*a, **k)
     def number_input(self, *a, **k): return self._st.number_input(*a, **k)
     def checkbox(self, *a, **k): return self._st.checkbox(*a, **k)
+    def slider(self, *a, **k): return self._st.slider(*a, **k)
 
 
 def rodar(escolhas):
@@ -199,6 +205,12 @@ def cenarios():
         goleiros = [p for p in jogadores if Base(escopo).eh_goleiro(p)]
         lista += [(f"{escopo}|cartao goleiro {p}", {**base, "Jogador": p}) for p in goleiros[:2]]
         lista.append((f"{escopo}|cartao admin", {**base, "Senha de admin": "senha-de-teste"}))
+        import io
+        from PIL import Image
+        foto = io.BytesIO()
+        Image.new("RGB", (900, 1300), (90, 120, 170)).save(foto, "JPEG")
+        lista.append((f"{escopo}|cartao com foto", {**base, "Foto para o cartão (opcional)": foto.getvalue(),
+                      "Senha de admin": "senha-de-teste", "Posição horizontal": 20, "Posição vertical": 80, "Zoom": 2.0}))
 
         lista.append((f"{escopo}|recorde sem resultado", {**base, "Seção": secoes[0], "Estatística do recorde": "gols",
                       "Posições (vazio = todas)": ["GOL"], "Fase dos jogos": "Mata-Mata"}))
