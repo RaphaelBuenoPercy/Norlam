@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 import plotly.express as px
 
+from .aba_cartao import aba_cartao
 from .componentes import barra, estilo_grafico, grid_cards, hero, html, pilulas_rank, pools_ranking, tabela_vs, texto_pct
 from .config import CATEGORIAS_GOLEIRO, CATEGORIAS_LINHA, COR_NOTA, PCT_CARTAO
 
@@ -175,7 +176,7 @@ def aba_splits(B, jogador):
 def aba_jogador(B, jogador):
     hero(B, jogador)
 
-    t1, t2, t3, t4 = st.tabs(["📋 Visão geral", "📈 Eficiência", "🗓️ Jogo a jogo", "📊 Splits"])
+    t1, t2, t3, t4, t5 = st.tabs(["📋 Visão geral", "📈 Eficiência", "🗓️ Jogo a jogo", "📊 Splits", "🪪 Cartão"])
 
     with t1:
         aba_visao_geral(B, jogador)
@@ -185,3 +186,5 @@ def aba_jogador(B, jogador):
         aba_jogo_a_jogo(B, jogador)
     with t4:
         aba_splits(B, jogador)
+    with t5:
+        aba_cartao(B, jogador)

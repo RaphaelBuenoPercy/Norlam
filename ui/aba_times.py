@@ -3,7 +3,7 @@
 import pandas as pd
 import streamlit as st
 
-from .componentes import barras_confronto, chip_time, grid_cards, html
+from .componentes import barras_confronto, chip_time, grid_cards, html, tabela_classificacao
 
 
 # =========================================================
@@ -71,17 +71,7 @@ def aba_times(B):
         st.info("Ainda não há jogos para a classificação.")
         return
 
-    linhas = ""
-    for pos, r in enumerate(cl.itertuples(), start=1):
-        classe = "lider" if pos == 1 else ""
-        linhas += (
-            f"<tr class='{classe}'><td>{pos}</td><td class='esq'>{chip_time(r.time)}</td>"
-            f"<td>{r.J}</td><td>{r.V}</td><td>{r.E}</td><td>{r.D}</td>"
-            f"<td>{r.GP}</td><td>{r.GC}</td><td>{r.SG:+d}</td><td><b>{r.Pts}</b></td></tr>"
-        )
-    cab = "".join(f"<th{' class=esq' if t == 'TIME' else ''}>{t}</th>"
-                  for t in ["#", "TIME", "J", "V", "E", "D", "GP", "GC", "SG", "PTS"])
-    html(f"<table class='nl-tab'><tr>{cab}</tr>{linhas}</table>")
+    tabela_classificacao(cl)
     st.caption("Vitória 3 pts, empate 1. Critérios: pontos, saldo e gols pró."
                + (" Somando todas as edições." if B.MULTI else ""))
 
