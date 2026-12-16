@@ -23,6 +23,8 @@ norlam/             dados e cálculos (não usa Streamlit)
   partidas.py         lista de partidas e resumo de um jogo (MVP, box score)
   selecoes.py         seleção da rodada (pelas notas) e da edição (votação, salva pelo admin)
   confrontos.py       confronto direto entre dois times (jogos, campanha, números coletivos)
+  campeonato.py       uma edição como campeonato: tabela e resultados dos grupos, chaveamento, campeão
+  fotos.py            fotos guardadas dos jogadores (fotos/<id_jogador>.png)
   textos.py           nome_bonito, cor_nota
 ui/                 interface (uma aba por arquivo)
   config.py           cores, categorias dos cartões, listas de porcentagens
@@ -32,11 +34,15 @@ ui/                 interface (uma aba por arquivo)
   dados.py            carregamento em cache de cada escopo
   aba_*.py            jogador, comparar, times, partidas, rankings, recordes, xy
   secao_selecoes.py   seção "Seleções" (usada na aba Rankings)
-  admin.py            modo admin (senha) usado para definir a seleção da edição
+  admin.py            modo admin (senha): seleção da edição e fotos guardadas dos jogadores
+  aba_campeonato.py   grupos (tabela + resultados) e chaveamento do mata-mata
+  aba_cartao.py       sub-aba Jogador > Cartão (foto opcional, baixar PNG)
+  cartao_imagem.py    desenha o PNG do cartão e prepara a foto enviada (Pillow, sem Streamlit)
 tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~200 seleções
 tests/test_validacao.py testes (pytest) da validação e da padronização
 tests/test_notas.py     testes (pytest) da nota: calibração congelada, sem dependência entre jogos
 tests/test_selecoes.py  testes (pytest) das seleções e do confronto entre times
+tests/test_campeonato_cartao.py  testes (pytest) do campeonato, das fotos e do cartão
 congelar_calibracao.py  congela a calibração de uma edição (python congelar_calibracao.py 2)
 .streamlit/config.toml  tema escuro
 ```
@@ -77,6 +83,18 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 - **A validação roda a cada leitura** e não bloqueia nada: `B.problemas` (DataFrame com nível,
   edição, jogo, time, jogador e mensagem) aparece na barra lateral. Regra nova do tipo "A não pode
   passar de B": uma linha em `REGRAS_LINHA` (`norlam/validacao.py`).
+
+## Campeonato e cartão do jogador
+
+- **Aba Campeonato**: por edição, tabela da fase de grupos, resultados por rodada e chaveamento
+  (semifinais → final, com o 3º lugar junto da final). Etapa ainda não jogada aparece como "a definir"
+  quando as semifinais já aconteceram; o campeão sai do vencedor da final.
+- **Cartão do jogador** (Jogador → 🪪 Cartão): PNG 1080x1350 para WhatsApp/Instagram. O jogador pode
+  **enviar uma foto** (ela é recortada em quadrado e usada só naquele cartão, sem ser guardada). O admin
+  pode **guardar** a foto do jogador em `fotos/<id_jogador>.png` (pasta ao lado de `csvs`); a foto
+  guardada vale para todas as edições e aparece sozinha nos próximos cartões.
+- **Fonte do cartão**: usa fontes do sistema (Segoe UI/Arial no Windows, DejaVu/Liberation no Linux) ou
+  a fonte embutida do Pillow. Para uma fonte sua, coloque `assets/fonte.ttf` e `assets/fonte-negrito.ttf`.
 
 ## Seleções e modo admin
 

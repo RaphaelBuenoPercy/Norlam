@@ -14,8 +14,10 @@ from .acesso import AcessoMixin
 from .calibracao import Calibracoes
 from .constantes import (COLUNAS_COLETIVO, FASES_MATA, INDICES_RADAR,
                          PARTICIPACOES, PORCENTAGENS, STATS_RECORDE)
+from .campeonato import CampeonatoMixin
 from .confrontos import ConfrontosMixin
 from .estatisticas import EstatisticasMixin
+from .fotos import FotosMixin
 from .frivolities import FrivolitiesMixin
 from .frivolities_atuacoes import FrivolitiesAtuacoesMixin
 from .frivolities_carreira import FrivolitiesCarreiraMixin
@@ -33,8 +35,8 @@ from .times import TimesMixin
 
 class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixin,
            SplitsMixin, TimesMixin, PartidasMixin, RecordesMixin, FrivolitiesMixin,
-           FrivolitiesAtuacoesMixin, FrivolitiesCarreiraMixin, SelecoesMixin, ConfrontosMixin,
-           TextosMixin):
+           FrivolitiesAtuacoesMixin, FrivolitiesCarreiraMixin, SelecoesMixin, ConfrontosMixin, CampeonatoMixin,
+           FotosMixin, TextosMixin):
     """Dados de um escopo: um número de edição (1, 2...) ou "todas"."""
 
     # constantes acessíveis como B.PORCENTAGENS, B.INDICES_RADAR...

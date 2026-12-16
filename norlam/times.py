@@ -17,9 +17,12 @@ class TimesMixin:
         cols = ["edicao", "id_jogo", "jogo_num", "fase", "rodada", "etapa", "time", "placar_time", "placar_adv"]
         return self.df.drop_duplicates(["edicao", "id_jogo", "time"])[cols].reset_index(drop=True)
 
-    def classificacao(self, fase=None):
-        """Tabela de pontos corridos (3/1/0). fase: None (todos), "grupos" ou "mata"."""
+    def classificacao(self, fase=None, edicao=None):
+        """Tabela de pontos corridos (3/1/0). fase: None (todos), "grupos" ou "mata".
+        edicao: só os jogos dessa edição (None = todas as do escopo, somadas)."""
         p = self.partidas_por_time()
+        if edicao is not None:
+            p = p[p["edicao"] == edicao]
         if fase == "grupos":
             p = p[p["fase"] == "Grupos"]
         elif fase == "mata":

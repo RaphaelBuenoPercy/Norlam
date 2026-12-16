@@ -66,5 +66,18 @@ CSS = """
 .nl-tab .venc { color:#2ecc71; font-weight:800; }
 .nl-tab tr.lider td { background:rgba(241,196,15,.10); }
 .nl-vs .head td { font-weight:700; border-bottom:2px solid rgba(128,128,128,.35); }
+
+.nl-jogos { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:.6rem; margin:.3rem 0 1rem; }
+.nl-jogo { border-radius:12px; border:1px solid rgba(128,128,128,.28); background:rgba(128,128,128,.10);
+  padding:.5rem .8rem; }
+.nl-jogo .linha { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.18rem 0; }
+.nl-jogo .gols { font-size:1.15rem; font-weight:600; }
+.nl-jogo .vence .gols { color:#2ecc71; font-weight:800; }
+.nl-jogo .meta { font-size:.7rem; opacity:.6; margin-top:.15rem; }
+.nl-jogo.pendente { opacity:.55; border-style:dashed; text-align:center; padding:1rem .8rem; }
+.nl-chave { display:flex; gap:1.1rem; overflow-x:auto; align-items:stretch; margin:.4rem 0 1rem; padding-bottom:.4rem; }
+.nl-chave .coluna { flex:1 1 240px; min-width:240px; display:flex; flex-direction:column;
+  justify-content:space-around; gap:.7rem; }
+.nl-chave .titulo { font-size:.72rem; letter-spacing:.08em; opacity:.65; text-align:center; }
 </style>
 """

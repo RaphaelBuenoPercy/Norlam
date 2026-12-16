@@ -138,6 +138,29 @@ class PerfilMixin:
         # 🎭 HÍBRIDO
         return f"{top_nome.split()[0]} + {ordenado[1][0].split()[0]}"
 
+    def dados_cartao(self, nome):
+        """Tudo o que o cartão compartilhável do jogador precisa (sem layout nem imagem)."""
+        jogos = self.get_jogador(nome)
+        nota = self.nota_media(nome)
+        goleiro = bool(self.eh_goleiro(nome))
+        posicoes = jogos["posicao"].dropna()
+        pct = (self.tabela_pct.loc[nome] * 100).where(lambda s: s.notna(), None).to_dict()
+
+        return {
+            "nome": nome,
+            "time": self.mapa_times.get(nome, "").capitalize(),
+            "posicao": posicoes.mode().iloc[0] if not posicoes.empty else "sem posição",
+            "jogos": len(jogos),
+            "goleiro": goleiro,
+            "nota": float(nota),
+            "cor_nota": self.cor_nota(nota),
+            "selo": self.badge_jogador(nome) or "",
+            "radar": None if goleiro else self.radar_dados(nome),
+            "totais": {k: float(v) for k, v in self.stats_total(nome).items()},
+            "pct": {k: (None if v is None or v != v else float(v)) for k, v in pct.items()},
+            "escopo": "Todas as edições" if self.MULTI else f"{self.EDICAO}ª edição",
+        }
+
     def badge_formatado(self, badge):
         cores = {
             "Matador🎯": "#ff4d4d",

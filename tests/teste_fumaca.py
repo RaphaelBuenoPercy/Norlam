@@ -76,6 +76,9 @@ class FakeSt(Dummy):
     def text_input(self, rotulo, value="", **k):
         self._registrar("text_input", rotulo, value, **k)
         return self.escolhas.get(rotulo, value)
+    def file_uploader(self, rotulo, *a, **k):
+        self._registrar("file_uploader", rotulo, *a, **k)
+        return None
     def checkbox(self, rotulo, value=False, **k):
         self._registrar("checkbox", rotulo, value, **k)
         return self.escolhas.get(rotulo, value)
@@ -186,6 +189,16 @@ def cenarios():
                       "Mínimo de tentativas (eixo X)": 20, "Mínimo de tentativas (eixo Y)": 6}))
         lista.append((f"{escopo}|xy mesma porcentagem", {**base, "Eixo X": "pct_passes", "Eixo Y": "pct_passes",
                       "Mínimo de tentativas (eixo X)": 5, "Mínimo de tentativas (eixo Y)": 40}))
+
+        # campeonato (por edição) e cartão do jogador (linha e goleiro, com o admin logado)
+        lista.append((f"{escopo}|campeonato", base))
+        if escopo == TODAS:
+            for ed in fake.opcoes["Edição do campeonato"]:
+                lista.append((f"{escopo}|campeonato ed {ed}", {**base, "Edição do campeonato": ed}))
+        from norlam import Base
+        goleiros = [p for p in jogadores if Base(escopo).eh_goleiro(p)]
+        lista += [(f"{escopo}|cartao goleiro {p}", {**base, "Jogador": p}) for p in goleiros[:2]]
+        lista.append((f"{escopo}|cartao admin", {**base, "Senha de admin": "senha-de-teste"}))
 
         lista.append((f"{escopo}|recorde sem resultado", {**base, "Seção": secoes[0], "Estatística do recorde": "gols",
                       "Posições (vazio = todas)": ["GOL"], "Fase dos jogos": "Mata-Mata"}))

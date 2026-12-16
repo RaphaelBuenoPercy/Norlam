@@ -118,6 +118,12 @@ def _ler(edicao):
     return padronizar_rodada(converter_numeros(dados))
 
 
+def pasta_fotos():
+    """Pasta das fotos dos jogadores (fotos/<id_jogador>.png), ao lado da pasta csvs."""
+    raizes = pastas_csvs()
+    return (raizes[0].parent if raizes else _PASTA_DO_APP) / "fotos"
+
+
 def pasta_da_edicao(edicao):
     """Pasta onde está o csv da edição (nela ficam também os arquivos da edição, como a seleção)."""
     caminho = _localizar(edicao)
