@@ -241,6 +241,32 @@ def barras_confronto(time_a, time_b, linhas):
     st.plotly_chart(estilo_grafico(fig, 90 + 38 * len(linhas)))
 
 
+def tabela_classificacao(cl):
+    """Tabela de pontos corridos (a saída de B.classificacao); o 1º fica em destaque."""
+    linhas = ""
+    for pos, r in enumerate(cl.itertuples(), start=1):
+        classe = "lider" if pos == 1 else ""
+        linhas += (
+            f"<tr class='{classe}'><td>{pos}</td><td class='esq'>{chip_time(r.time)}</td>"
+            f"<td>{r.J}</td><td>{r.V}</td><td>{r.E}</td><td>{r.D}</td>"
+            f"<td>{r.GP}</td><td>{r.GC}</td><td>{r.SG:+d}</td><td><b>{r.Pts}</b></td></tr>"
+        )
+    cab = "".join(f"<th{' class=esq' if t == 'TIME' else ''}>{t}</th>"
+                  for t in ["#", "TIME", "J", "V", "E", "D", "GP", "GC", "SG", "PTS"])
+    html(f"<table class='nl-tab'><tr>{cab}</tr>{linhas}</table>")
+
+
+def jogo_html(jogo, meta=""):
+    """Cartão de um jogo (dois times, placar, vencedor em verde). jogo: uma linha de B.campeonato."""
+    def linha(time, gols):
+        vence = "vence" if jogo["vencedor"] == time else ""
+        return f"<div class='linha {vence}'><span>{chip_time(time)}</span><span class='gols'>{int(gols)}</span></div>"
+
+    legenda = f"<div class='meta'>{meta}</div>" if meta else ""
+    return (f"<div class='nl-jogo'>{linha(jogo['time_a'], jogo['gols_a'])}"
+            f"{linha(jogo['time_b'], jogo['gols_b'])}{legenda}</div>")
+
+
 def lista_jogadores(B):
     """Nomes dos jogadores do escopo, em ordem alfabética."""
     return sorted(B.df["nome_jogador"].unique(), key=str.lower)
