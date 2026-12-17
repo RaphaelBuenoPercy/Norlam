@@ -119,6 +119,12 @@ def _fonte(tamanho, negrito=False):
     return ImageFont.truetype(caminho, tamanho) if caminho else ImageFont.load_default(tamanho)
 
 
+def descricao_fonte():
+    """Nome da fonte que o cartão está usando (ou aviso de que caiu na embutida, sem acentos)."""
+    caminho = _caminho_fonte(False)
+    return Path(caminho).name if caminho else "fonte embutida do Pillow (sem acentos: falta assets/fonte.ttf)"
+
+
 def _t(texto):
     """Sem nenhuma fonte TrueType a fonte embutida do Pillow não tem acentos: tira os acentos."""
     if _caminho_fonte(False) is not None:
