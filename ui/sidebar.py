@@ -1,5 +1,6 @@
 """Barra lateral: escolha da edição (ou todas juntas), do time e do jogador."""
 
+import pandas as pd
 import streamlit as st
 
 from norlam import TODAS
@@ -25,6 +26,8 @@ def painel_qualidade(B):
         tabela = p.assign(nivel=p["nivel"].map({"erro": "🔴 erro", "aviso": "🟡 aviso"})).rename(columns={
             "nivel": "Nível", "edicao": "Ed.", "id_jogo": "Jogo", "time": "Time",
             "jogador": "Jogador", "mensagem": "Problema"})
+        for coluna in ("Ed.", "Jogo"):   # números inteiros ou vazios (o Streamlit não aceita misturar com texto)
+            tabela[coluna] = pd.to_numeric(tabela[coluna]).astype("Int64").astype(str).replace("<NA>", "")
         st.dataframe(tabela.fillna(""), hide_index=True)
         st.caption("Corrija no csv (ou nos scripts em R) e clique em Recarregar dados. "
                    "Os avisos podem ser legítimos (ex.: gol contra).")

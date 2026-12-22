@@ -70,27 +70,31 @@ def validar_edicao(d):
         return pd.DataFrame(columns=COLUNAS_PROBLEMAS)
 
     # ---------- uma linha (jogador em um jogo) ----------
-    for linha in d.to_dict("records"):
-        vazias = [c for c in COLUNAS_ESTATISTICAS + ["placar_time", "placar_adv"]
-                  if pd.isna(linha[c])]
-        if vazias:
-            add("erro", f"campo vazio ou inválido: {_lista(vazias)}", **dono(linha))
-        if pd.isna(linha["rodada"]):
-            add("erro", f"rodada não reconhecida: {linha.get('rodada_original')!r}", **dono(linha))
-        negativas = [c for c in COLUNAS_ESTATISTICAS if linha[c] < 0]
-        if negativas:
-            add("erro", f"valor negativo: {_lista(negativas)}", **dono(linha))
+    # cada regra é uma máscara sobre a tabela inteira; só as linhas com problema viram mensagem
+    def linhas(mascara):
+        return d[mascara].to_dict("records") if mascara.any() else []
 
-        for nivel, menor, maior in REGRAS_LINHA:
-            if linha[menor] > linha[maior]:
-                add(nivel, f"{menor} ({linha[menor]:g}) maior que {maior} ({linha[maior]:g})",
-                    **dono(linha))
+    colunas_numericas = COLUNAS_ESTATISTICAS + ["placar_time", "placar_adv"]
+    vazias = d[colunas_numericas].isna()
+    for posicao_, linha in zip(vazias.index[vazias.any(axis=1)], linhas(vazias.any(axis=1))):
+        add("erro", f"campo vazio ou inválido: {_lista(vazias.columns[vazias.loc[posicao_]])}", **dono(linha))
 
-        if pd.isna(linha["posicao"]):
-            add("aviso", "jogador sem posição", **dono(linha))
-        elif linha["posicao"] != "GOL" and linha["tentativas_defesa"] > 0:
-            add("aviso", f"jogador de linha ({linha['posicao']}) com tentativas de defesa "
-                         f"({linha['tentativas_defesa']:g}): estava no gol?", **dono(linha))
+    for linha in linhas(d["rodada"].isna()):
+        add("erro", f"rodada não reconhecida: {linha.get('rodada_original')!r}", **dono(linha))
+
+    negativas = d[COLUNAS_ESTATISTICAS] < 0
+    for posicao_, linha in zip(negativas.index[negativas.any(axis=1)], linhas(negativas.any(axis=1))):
+        add("erro", f"valor negativo: {_lista(negativas.columns[negativas.loc[posicao_]])}", **dono(linha))
+
+    for nivel, menor, maior in REGRAS_LINHA:
+        for linha in linhas(d[menor] > d[maior]):
+            add(nivel, f"{menor} ({linha[menor]:g}) maior que {maior} ({linha[maior]:g})", **dono(linha))
+
+    for linha in linhas(d["posicao"].isna()):
+        add("aviso", "jogador sem posição", **dono(linha))
+    for linha in linhas((d["posicao"].notna()) & (d["posicao"] != "GOL") & (d["tentativas_defesa"] > 0)):
+        add("aviso", f"jogador de linha ({linha['posicao']}) com tentativas de defesa "
+                     f"({linha['tentativas_defesa']:g}): estava no gol?", **dono(linha))
 
     for linha in d[~d["fase"].isin(FASES_CONHECIDAS)].drop_duplicates(["id_jogo", "fase"]).to_dict("records"):
         add("aviso", f"fase desconhecida: {linha['fase']!r} (esperado: {_lista(FASES_CONHECIDAS)})",
@@ -101,56 +105,66 @@ def validar_edicao(d):
     for linha in repetidas.drop_duplicates(["id_jogo", "id_jogador"]).to_dict("records"):
         add("erro", f"id_jogador {linha['id_jogador']} lançado mais de uma vez no jogo", **dono(linha))
 
-    for id_, g in d.groupby("id_jogador"):
+    n_nomes = d.groupby("id_jogador")["nome_jogador"].nunique()
+    for id_ in n_nomes.index[n_nomes > 1]:
+        g = d[d["id_jogador"] == id_]
         nomes = g.groupby("nome_jogador")["id_jogo"].agg(lambda s: sorted(set(s)))
-        if len(nomes) > 1:
-            partes = " e ".join(f"'{n}' (jogo {_lista(j)})" for n, j in nomes.items())
-            add("erro", f"id_jogador {id_} aparece com nomes diferentes: {partes}. "
-                        "O app vai usar o nome mais frequente; confira o id.",
-                edicao=g["edicao"].iloc[0], jogador=nomes.index[0])
+        partes = " e ".join(f"'{n}' (jogo {_lista(j)})" for n, j in nomes.items())
+        add("erro", f"id_jogador {id_} aparece com nomes diferentes: {partes}. "
+                    "O app vai usar o nome mais frequente; confira o id.",
+            edicao=g["edicao"].iloc[0], jogador=nomes.index[0])
 
-    for nome, g in d.groupby("nome_jogador"):
+    n_ids = d.groupby("nome_jogador")["id_jogador"].nunique()
+    for nome in n_ids.index[n_ids > 1]:
+        g = d[d["nome_jogador"] == nome]
         ids = sorted(g["id_jogador"].dropna().unique())
-        if len(ids) > 1:
-            add("aviso", f"o nome '{nome}' é usado por ids diferentes ({_lista(ids)}): "
-                         "são pessoas diferentes?", edicao=g["edicao"].iloc[0], jogador=nome)
+        add("aviso", f"o nome '{nome}' é usado por ids diferentes ({_lista(ids)}): "
+                     "são pessoas diferentes?", edicao=g["edicao"].iloc[0], jogador=nome)
 
     # ---------- um time em um jogo ----------
-    for (id_jogo, time), g in d.groupby(["id_jogo", "time"]):
-        ed = g["edicao"].iloc[0]
-        base = dict(edicao=ed, id_jogo=id_jogo, time=time)
-        if g["placar_time"].nunique() > 1 or g["placar_adv"].nunique() > 1:
-            add("erro", "placar diferente entre as linhas do mesmo time", **base)
-        gols, placar = g["gols"].sum(), g["placar_time"].iloc[0]
-        if pd.notna(placar) and gols != placar:
-            add("aviso", f"soma dos gols dos jogadores ({gols:g}) diferente do placar ({placar:g}). "
-                         "Se foi gol contra, pode ignorar.", **base)
-        goleiros = int((g["posicao"] == "GOL").sum())
-        if goleiros != 1:
-            add("aviso", f"{goleiros} goleiros lançados (esperado: 1)", **base)
+    blocos = d.assign(_goleiro=(d["posicao"] == "GOL")).groupby(["id_jogo", "time"]).agg(
+        edicao=("edicao", "first"), placar=("placar_time", "first"), n_placar=("placar_time", "nunique"),
+        n_adv=("placar_adv", "nunique"), gols=("gols", "sum"), goleiros=("_goleiro", "sum"))
+
+    def blocos_com(mascara):
+        for (id_jogo, time), b in blocos[mascara].iterrows():
+            yield b, dict(edicao=b["edicao"], id_jogo=id_jogo, time=time)
+
+    for b, base in blocos_com((blocos["n_placar"] > 1) | (blocos["n_adv"] > 1)):
+        add("erro", "placar diferente entre as linhas do mesmo time", **base)
+    for b, base in blocos_com(blocos["placar"].notna() & (blocos["gols"] != blocos["placar"])):
+        add("aviso", f"soma dos gols dos jogadores ({b['gols']:g}) diferente do placar ({b['placar']:g}). "
+                     "Se foi gol contra, pode ignorar.", **base)
+    for b, base in blocos_com(blocos["goleiros"] != 1):
+        add("aviso", f"{int(b['goleiros'])} goleiros lançados (esperado: 1)", **base)
 
     # ---------- um jogo inteiro ----------
-    for id_jogo, g in d.groupby("id_jogo"):
-        ed = g["edicao"].iloc[0]
-        times = list(dict.fromkeys(g["time"]))
-        base = dict(edicao=ed, id_jogo=id_jogo)
+    n_times = d.groupby("id_jogo")["time"].nunique()
+    edicao_do_jogo = d.drop_duplicates("id_jogo").set_index("id_jogo")["edicao"]
+    for id_jogo in n_times.index[n_times > 2]:
+        times = list(dict.fromkeys(d.loc[d["id_jogo"] == id_jogo, "time"]))
+        add("erro", f"{len(times)} times no mesmo jogo: {_lista(times)}", edicao=edicao_do_jogo[id_jogo], id_jogo=id_jogo)
+    for id_jogo in n_times.index[n_times == 1]:
+        time = d.loc[d["id_jogo"] == id_jogo, "time"].iloc[0]
+        add("aviso", f"só o time {time} foi lançado neste jogo", edicao=edicao_do_jogo[id_jogo], id_jogo=id_jogo)
 
-        if len(times) > 2:
-            add("erro", f"{len(times)} times no mesmo jogo: {_lista(times)}", **base)
-            continue
-        if len(times) == 1:
-            add("aviso", f"só o time {times[0]} foi lançado neste jogo", **base)
-            continue
-
-        a, b = (g[g["time"] == t].iloc[0] for t in times)
-        if a["placar_time"] != b["placar_adv"] or a["placar_adv"] != b["placar_time"]:
-            add("erro", f"placar não bate: {times[0]} {a['placar_time']:g} x {a['placar_adv']:g} "
-                        f"mas {times[1]} {b['placar_time']:g} x {b['placar_adv']:g}", **base)
-        for coluna in ("fase", "rodada"):
-            valores = g.groupby("time")[coluna].agg(lambda s: s.iloc[0])
-            if valores.nunique(dropna=False) > 1:
-                add("erro", f"{coluna} diferente entre os times: "
-                            + ", ".join(f"{t} = {v}" for t, v in valores.items()), **base)
+    # jogos com dois times: a primeira linha de cada time (na ordem em que foram lançados)
+    primeiras = d[d["id_jogo"].isin(n_times.index[n_times == 2])].drop_duplicates(["id_jogo", "time"])
+    a = primeiras.groupby("id_jogo").nth(0).set_index("id_jogo")
+    b = primeiras.groupby("id_jogo").nth(1).set_index("id_jogo")
+    nao_bate = ~((a["placar_time"] == b["placar_adv"]) & (a["placar_adv"] == b["placar_time"]))
+    for id_jogo in a.index[nao_bate]:
+        x, y = a.loc[id_jogo], b.loc[id_jogo]
+        add("erro", f"placar não bate: {x['time']} {x['placar_time']:g} x {x['placar_adv']:g} "
+                    f"mas {y['time']} {y['placar_time']:g} x {y['placar_adv']:g}",
+            edicao=x["edicao"], id_jogo=id_jogo)
+    for coluna in ("fase", "rodada"):
+        diferente = ~((a[coluna] == b[coluna]) | (a[coluna].isna() & b[coluna].isna()))
+        for id_jogo in a.index[diferente]:
+            valores = sorted([(a.loc[id_jogo, "time"], a.loc[id_jogo, coluna]),
+                              (b.loc[id_jogo, "time"], b.loc[id_jogo, coluna])])
+            add("erro", f"{coluna} diferente entre os times: " + ", ".join(f"{t} = {v}" for t, v in valores),
+                edicao=a.loc[id_jogo, "edicao"], id_jogo=id_jogo)
 
     if not problemas:
         return pd.DataFrame(columns=COLUNAS_PROBLEMAS)

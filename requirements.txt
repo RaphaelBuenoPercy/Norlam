@@ -1,5 +1,7 @@
-streamlit
-plotly
-pandas
-numpy
-pillow
+# Versões testadas (Python 3.11 ou mais novo; testado em 3.12).
+# Para atualizar: troque a versão, rode `python -m pytest tests` e `python tests/teste_fumaca.py`.
+streamlit==1.68.0
+plotly==7.2.0
+pandas==3.0.6
+numpy==2.4.6
+pillow==13.0.0

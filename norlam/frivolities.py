@@ -1,9 +1,8 @@
 """Curiosidades (frivolities): placares, goleiros, times e o conjunto de todas elas."""
 
 import numpy as np
-import pandas as pd
 
-from .constantes import FASES_MATA, rotulo_etapa
+from .constantes import rotulo_etapa
 
 
 class FrivolitiesMixin:

@@ -1,6 +1,5 @@
 """Perfil visual do jogador: radar e selos."""
 
-import pandas as pd
 import numpy as np
 
 from .constantes import (CANDIDATAS_CARTAO_GOLEIRO, CANDIDATAS_CARTAO_LINHA, FIXAS_CARTAO_GOLEIRO,
@@ -10,25 +9,14 @@ from .constantes import (CANDIDATAS_CARTAO_GOLEIRO, CANDIDATAS_CARTAO_LINHA, FIX
 class PerfilMixin:
     """Perfil visual do jogador: radar e selos."""
 
-    def comparar(self, jogador1, jogador2):
-        j1 = self.stats_total(jogador1)
-        j2 = self.stats_total(jogador2)
-
-        comp = pd.DataFrame({
-            jogador1: j1,
-            jogador2: j2
-        })
-
-        return comp
+    def _percentis_radar(self):
+        """Percentil de cada índice de todos os jogadores (calculado uma vez)."""
+        if self._percentis is None:
+            self._percentis = self.percentis_indices(self.features)
+        return self._percentis
 
     def radar_dados(self, nome):
-        features = self.features_por_jogador()
-        stats = self.stats_por_jogo()
-
-        df_plot = features.join(stats, how="inner")
-        df_plot["jogador"] = df_plot.index
-
-        percentil = self.percentis_indices(features)
+        percentil = self._percentis_radar()
 
         if nome not in percentil.index:
             return None

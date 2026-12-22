@@ -57,7 +57,11 @@ class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixi
         self.EDICAO = None if self.ESCOPO == TODAS else self.ESCOPO   # None = todas as edições
         self.MULTI = self.ESCOPO == TODAS
 
-        self._notas = None   # cache de calcular_notas
+        # caches (o df não muda enquanto o app está no ar)
+        self._notas = None              # calcular_notas
+        self._goleiros = None           # eh_goleiro
+        self._percentis = None          # radar e selos
+        self._posicao_efetiva = None    # recordes
         self.calibracoes = Calibracoes()   # calibração congelada da nota (calibracao.json)
 
         # self.problemas: o que a validação achou nos csv (DataFrame; vazio = tudo certo)

@@ -1,7 +1,5 @@
 """Rankings de jogadores."""
 
-import pandas as pd
-
 from .constantes import PORCENTAGENS
 
 
@@ -9,14 +7,8 @@ class RankingsMixin:
     """Rankings de jogadores."""
 
     def ranking_nota(self):
-        jogadores = self.df["nome_jogador"].unique()
-
-        ranking = {
-            nome: self.nota_media(nome)
-            for nome in jogadores
-        }
-
-        return pd.Series(ranking).sort_values(ascending=False)
+        return (self.calcular_notas().groupby("nome_jogador")["nota"].mean()
+                .sort_values(ascending=False, kind="stable"))
 
     def ranking_gols(self):
         ranking = self.df.groupby("nome_jogador")["gols"].sum()
@@ -38,31 +30,6 @@ class RankingsMixin:
         ranking = mvps["nome_jogador"].value_counts()
 
         return ranking
-
-    def ranking_geral(self):
-        jogadores = self.df["nome_jogador"].unique()
-
-        ranking = {
-            nome: self.score_geral(nome)
-            for nome in jogadores
-        }
-
-        return pd.Series(ranking).sort_values(ascending=False)
-
-    def score_geral(self, nome):
-        j = self.get_jogador(nome).sum(numeric_only=True)
-
-        score = (
-            j["gols"] * 5 +
-            j["assists"] * 4 +
-            j["chances_criadas"] * 2 +
-            j["desarmes"] * 1.5 +
-            j["interceptacoes"] * 1.5 +
-            j["passes_certos"] * 0.05 -
-            j["posse_perdida"] * 1
-        )
-
-        return score
 
     def ranking_por_stat(self, stat):
         grouped = self.df.groupby("nome_jogador").sum(numeric_only=True)

@@ -6,68 +6,95 @@
 ![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
 ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=for-the-badge&logo=plotly&logoColor=white)
 
-> Hub de dados, estatísticas e scout da **NORLAM LEAGUE**, liga amadora de futebol society de Nova Iguaçu (RJ). 
+> Hub de dados, estatísticas e scout da **NORLAM LEAGUE**, liga amadora de futebol society de Nova Iguaçu (RJ).
+> App online: **https://norlamleague.streamlit.app**
 
-Este projeto é uma plataforma completa de *Sports Analytics*, inspirada em aplicativos como Sofascore e FotMob. Ele engloba desde a modelagem e estruturação da base de dados dos jogos até o cálculo de métricas avançadas, algoritmos de notas e visualização interativa de desempenho dos jogadores.
+Plataforma de *Sports Analytics* inspirada em Sofascore e FotMob: do lançamento do scout de cada partida até
+notas, rankings, recordes e cartões de jogador para compartilhar.
 
----
+## ✨ O que o app tem
 
-## 🎯 Objetivo do Projeto
+| Aba | O que mostra |
+|---|---|
+| 👤 **Jogador** | Visão geral com a posição do jogador na liga em cada estatística, eficiência, jogo a jogo, splits (grupos x mata-mata, por adversário, evolução entre edições) e o **🪪 Cartão compartilhável** |
+| ⚔️ **Comparar** | Dois jogadores lado a lado (média por jogo ou total) com radar |
+| 🏟️ **Times** | Classificação, médias coletivas, elenco e **confronto entre dois times** |
+| 🏁 **Campeonato** | Tabela e resultados da fase de grupos, chaveamento do mata-mata e campeão |
+| 📋 **Partidas** | Resumo do jogo: placar, MVP, números coletivos, gráfico de participação e box score |
+| 🏆 **Rankings** | Destaques, **seleção da rodada** (automática) e **seleção da edição** (por votação), ranking por estatística |
+| 🏅 **Recordes** | Em um jogo, em uma edição e de todos os tempos (com mínimo de tentativas nas porcentagens), mais as curiosidades (*frivolities*) |
+| 📈 **Gráficos XY** | Dispersão entre duas estatísticas, com mínimo de tentativas separado para cada eixo |
 
-O objetivo do NorlamScore é trazer o rigor analítico do futebol profissional para o cenário amador. Através deste aplicativo, jogadores e times podem analisar suas performances baseadas em dados concretos, comparando métricas defensivas e ofensivas, eficiência de passes, e mapas de estatísticas.
+Dá para ver uma edição por vez ou **todas as edições juntas**.
 
-## ✨ Principais Funcionalidades
+## 🧮 Como a nota funciona
 
-- **🧮 Algoritmo de Rating Personalizado:** Sistema de notas de 3.0 a 10.0 calculado dinamicamente com base em pesos para diferentes ações (gols, desarmes, eficiência de passes, defesas difíceis), separando métricas para jogadores de linha e goleiros.
-- **🏅 Sistema de Badges:** Classificação automática do estilo de jogo do atleta (Ex: *Matador🎯*, *Maestro🧠*, *Controlador🎮*, *Muralha🛡️*, *Driblador⚡*) baseada no percentil de suas estatísticas em relação à liga.
-- **📊 Dashboards Individuais:** Visão detalhada por jogador, exibindo totais, médias por jogo e barras de eficiência (ex: % de passes certos, taxa de conversão de gols).
-- **🕸️ Gráficos de Radar (Spider Charts):** Comparação *Head-to-Head* entre dois jogadores utilizando `Plotly` para evidenciar pontos fortes e fracos em Criação, Ataque, Defesa, Passe e Drible.
-- **📈 Análise XY (Scatter Plots):** Gráficos de dispersão customizáveis para comparar tendências da liga (ex: Criação vs Ataque), identificando facilmente os *outliers* do campeonato.
-- **🏆 Rankings da Liga:** Acompanhamento em tempo real dos artilheiros, maiores assistentes, líderes de nota média e MVP (Most Valuable Player) por partida.
+- A nota vai de um **score** por jogo (pesos diferentes para jogador de linha e goleiro) para uma escala de 3 a 10.
+- A conversão usa uma **calibração congelada por edição** (`norlam/calibracao.json`): a nota de um jogo só depende
+  dos dados dele. Lançar, corrigir ou apagar outro jogo nunca muda a nota. Jogador de linha e goleiro têm calibrações separadas.
+- Edição nova sem calibração própria usa a da edição congelada mais próxima. Ao terminar a edição:
+  `python congelar_calibracao.py <edição>` (e `--sobrescrever` para refazer depois de corrigir dados).
+- Mudou os pesos da fórmula? Aumente `VERSAO_FORMULA` em `norlam/calibracao.py` e congele todas as edições de novo.
+- Selos (Matador, Maestro, Controlador, Muralha, Driblador, Completo) e radar comparam goleiro só com goleiro e linha só
+  com linha. Com menos de 3 jogos o selo é "Em avaliação".
 
-## 🛠️ Arquitetura e Tecnologias
+## ✅ Qualidade dos dados
 
-O projeto foi construído utilizando uma abordagem híbrida (R e Python):
+- Cada csv é conferido ao ser lido (valor impossível, placar que não bate, rodada diferente entre os times, id com
+  dois nomes...). O resultado aparece na barra lateral, em "Qualidade dos dados"; nada é corrigido sozinho.
+- O jogador é identificado pelo **`id_jogador`** (o nome mostrado vem do id), então grafias diferentes entre edições
+  viram a mesma pessoa.
+- `rodada` é sempre número e `etapa` é o texto (Rodada 1, Semifinal, 3º lugar, Final).
 
-1. **Coleta e Estruturação de Dados (R):**
-   - Scripts (`Adicionando dados.R`, `Criacao_base_de_dados.R`) para inserção manual estruturada do scout de cada partida.
-   - Tratamento de duplicatas e manipulação de *dataframes* base relacionais (Jogos, Times, Jogadores, Eventos).
-2. **Engenharia de Features e Backend (Python/Pandas):**
-   - Arquivo `backend.py` responsável pelas lógicas de negócio: normalização estatística (Z-score/Regressão à média), cálculo avançado de eficiência e algoritmos de pontuação.
-3. **Frontend Interativo (Streamlit/Plotly):**
-   - O `app.py` consome os dados e gera uma interface web fluida e reativa, renderizando métricas e gráficos interativos.
+## 🛠️ Arquitetura
 
-## 🚀 Como Executar o Projeto Localmente
+- **Entrada dos dados (R):** `Criacao_base_de_dados.R` → `Adicionando_dados_ed2.R` (ou o da edição) →
+  `Estatisticas_Partidas.R` → `Utilitarios.R`, que exporta `csvs/<edição>/dados.csv`.
+- **Cálculos (Python/Pandas):** pacote `norlam/` (sem Streamlit): leitura, validação, notas, rankings, recordes, times...
+- **Interface (Streamlit/Plotly):** `app.py` e `ui/`, uma aba por arquivo. O cartão do jogador é desenhado com Pillow.
 
-**Pré-requisitos:** Python 3.8+ instalado.
+O mapa completo, as regras do projeto e como adicionar abas, recordes e curiosidades estão em [`ESTRUTURA.md`](ESTRUTURA.md).
 
-1. Clone o repositório:
+## 🚀 Executar localmente
+
+Requer **Python 3.11 ou mais novo**.
+
 ```bash
-git clone https://github.com/seu-usuario/norlam-score.git
-cd norlam-score
-```
-
-2. Instale as dependências:
-```bash
+git clone <url-do-repositório>
+cd <pasta-do-repositório>
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-```
-
-3. Execute a aplicação:
-```bash
 streamlit run app.py
 ```
 
-4. Acesse no navegador em `http://localhost:8501`.
+Abra `http://localhost:8501`. Os csv ficam em `csvs/<edição>/dados.csv` (por exemplo `csvs/1/dados.csv`); para usar
+outra pasta, defina a variável de ambiente `NORLAM_CSVS`. Uma edição nova é só criar a pasta com o número dela.
 
-## 📸 Screenshots
-*(Adicione aqui algumas imagens ou GIFs do seu app rodando, como o dashboard principal e o gráfico de radar)*
+### Testes
 
-<div align="center">
-  <!-- Exemplo: <img src="caminho/para/imagem1.png" width="400"> -->
-  <!-- Exemplo: <img src="caminho/para/imagem2.png" width="400"> -->
-</div>
+```bash
+pip install -r requirements-dev.txt
+python -m pytest tests               # notas, validação, seleções, campeonato, cartão, recordes
+python tests/teste_fumaca.py         # roda o app inteiro em centenas de seleções (precisa dar "N/N cenários ok")
+```
+
+## ☁️ Publicar no Streamlit Community Cloud
+
+1. O repositório precisa ter `app.py`, `requirements.txt`, as pastas `norlam/`, `ui/`, `csvs/` e **`assets/`**
+   (fonte do cartão; sem ela os acentos quebram) e o arquivo `norlam/calibracao.json`.
+2. Em *Advanced settings*, use Python 3.11 ou mais novo.
+3. Em *Secrets*, defina a senha do modo admin: `ADMIN_SENHA = "sua-senha"`.
+4. Depois de subir mudanças, use *Manage app → Reboot app* se algo parecer desatualizado.
+
+O disco do Cloud é temporário: a seleção da edição (`selecao_ed<N>.json`, na pasta do csv) e as fotos guardadas
+(`fotos/`) que o admin salvar lá somem quando o app reinicia. Salve no computador e envie os arquivos junto com os csv.
+
+## 🔐 Modo admin
+
+Quem tem a senha (`ADMIN_SENHA` em `.streamlit/secrets.toml` ou a variável `NORLAM_ADMIN_SENHA`) define a **seleção da
+edição** (escolhida por votação) e guarda a **foto de cada jogador** para o cartão. Sem senha configurada, ninguém edita.
 
 ## 👨‍💻 Autor
 
-Criado e mantido por **[Seu Nome/Nickname]**. 
-Fique à vontade para se conectar comigo no [LinkedIn](https://linkedin.com/in/seu-perfil) ou explorar outros projetos no meu [Portfólio](https://seu-site.com).
+Criado e mantido por **Raphael** ([@RaphaelBuenoPercy](https://github.com/RaphaelBuenoPercy)).

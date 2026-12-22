@@ -1,6 +1,7 @@
 """Nota de cada jogo e de cada jogador (score → posição na calibração congelada → nota)."""
 
 import numpy as np
+import pandas as pd
 
 from .calibracao import grupo_do_jogo, nota_por_referencia
 
@@ -8,79 +9,82 @@ from .calibracao import grupo_do_jogo, nota_por_referencia
 class NotasMixin:
     """Nota de cada jogo e de cada jogador (score → percentil → nota)."""
 
-    def score_linha(self, row):
-        passes_eff = row["passes_certos"] / row["passes_totais"] if row["passes_totais"] else 0
-        chute_eff = row["chutes_no_gol"] / row["chutes_tentados"] if row["chutes_tentados"] else 0
-        conv_gol = row["gols"] / row["chutes_tentados"] if row["chutes_tentados"] else 0
-        drible_eff = row["dribles"] / row["dribles_tentados"] if row["dribles_tentados"] else 0
+    @staticmethod
+    def _razao(a, b):
+        """a / b, ou 0 onde b é 0."""
+        return (a / b.where(b != 0, 1)).where(b != 0, 0.0)
+
+    def _scores_linha(self, d):
+        """Score de jogador de linha em um jogo (uma linha de d = um jogador em um jogo).
+        Se mudar estes pesos, aumente VERSAO_FORMULA em calibracao.py e congele de novo."""
+        razao = self._razao
+        passes_eff = razao(d["passes_certos"], d["passes_totais"])
+        chute_eff = razao(d["chutes_no_gol"], d["chutes_tentados"])
+        conv_gol = razao(d["gols"], d["chutes_tentados"])
+        drible_eff = razao(d["dribles"], d["dribles_tentados"])
 
         ataque = (
-            row["gols"] * 10 +
+            d["gols"] * 10 +
             chute_eff * 2 +
             conv_gol * 5
         )
 
         criacao = (
-            row["assists"] * 5.5 +
-            row["pre_ast"] * 3 +
-            row["chances_criadas"] * 2.5
+            d["assists"] * 5.5 +
+            d["pre_ast"] * 3 +
+            d["chances_criadas"] * 2.5
         )
 
         construcao = (
-            passes_eff * np.log1p(row["passes_totais"]) * 4 -
-            row["posse_perdida"] * 0.9 +
-            row["posse_ganha"] * 0.75
+            passes_eff * np.log1p(d["passes_totais"]) * 4 -
+            d["posse_perdida"] * 0.9 +
+            d["posse_ganha"] * 0.75
         )
 
         defesa = (
-            row["desarmes"] * 2.5 +
-            row["interceptacoes"] * 3 +
-            row["bloqueios"] * 2
+            d["desarmes"] * 2.5 +
+            d["interceptacoes"] * 3 +
+            d["bloqueios"] * 2
         )
 
         drible = (
-            drible_eff * np.log1p(row["dribles_tentados"]) * 5.5 -
-            row["dribles_sofridos"] * 2
+            drible_eff * np.log1p(d["dribles_tentados"]) * 5.5 -
+            d["dribles_sofridos"] * 2
         )
 
         score = ataque + criacao + construcao + defesa + drible
 
         # penalizações
-        if row["passes_totais"] < 5:
-            score *= 0.8
-
-        if passes_eff < 0.6:
-            score -= 2
+        score = score.where(~(d["passes_totais"] < 5), score * 0.8)
+        score = score.where(~(passes_eff < 0.6), score - 2)
 
         return score
 
-    def score_goleiro(self, row):
-        def_eff = row["defesas"] / row["tentativas_defesa"] if row["tentativas_defesa"] else 0
-        def_dif_eff = row["defesas_dificies"] / row["tentativas_defesas_dificies"] if row["tentativas_defesas_dificies"] else 0
+    def _scores_goleiro(self, d):
+        """Score de goleiro em um jogo (mesma observação de _scores_linha sobre a versão)."""
+        def_eff = self._razao(d["defesas"], d["tentativas_defesa"])
+        def_dif_eff = self._razao(d["defesas_dificies"], d["tentativas_defesas_dificies"])
 
-        score = (
-            row["defesas"] * 2 +
-            row["defesas_dificies"] * 6 +
+        return (
+            d["defesas"] * 2 +
+            d["defesas_dificies"] * 6 +
             def_eff * 10 +
             def_dif_eff * 6 -
-            row["gols"] * 2
+            d["gols"] * 2
         )
 
-        return score
-
-    def score_jogo(self, row):
-        if row["posicao"] == "GOL":
-            return self.score_goleiro(row)
-        else:
-            return self.score_linha(row)
-
+    def calcular_scores(self, dados=None):
+        """Score de cada jogo (Series com o índice de `dados`; sem argumento, os dados do escopo)."""
+        d = self.df if dados is None else dados
+        return pd.Series(np.where(d["posicao"] == "GOL", self._scores_goleiro(d), self._scores_linha(d)),
+                         index=d.index)
 
     def calcular_notas(self):
         # (resultado em cache: o df não muda enquanto o app está no ar; não altere o retorno)
         if self._notas is None:
             df_copy = self.df.copy()
 
-            df_copy["score"] = df_copy.apply(self.score_jogo, axis=1)
+            df_copy["score"] = self.calcular_scores(df_copy)
             df_copy["grupo"] = [grupo_do_jogo(p) for p in df_copy["posicao"]]
 
             # nota de 3 a 10: posição do score na calibração congelada da edição do jogo, no grupo
@@ -128,11 +132,10 @@ class NotasMixin:
         return jogador["nota"].mean()
 
     def notas_por_jogo(self, nome):
-        jogador = self.get_jogador(nome).copy()
+        jogador = self.get_jogador(nome)
+        notas = self.calcular_notas().loc[jogador.index, "nota"].round(2)   # igual ao arredondamento de nota_jogo
 
-        jogador["nota"] = jogador.apply(self.nota_jogo, axis=1)
-
-        return jogador[["edicao", "jogo_num", "id_jogo", "nota"]]
+        return jogador.assign(nota=notas)[["edicao", "jogo_num", "id_jogo", "nota"]]
 
     def calcular_mvp_por_jogo(self):
         df_notas = self.calcular_notas()

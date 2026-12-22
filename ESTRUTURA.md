@@ -156,5 +156,31 @@ continuaram idênticas nos mesmos 948 cenários.
 | Feito | `B` deixou de ser global do script: passa por parâmetro. |
 | Feito | `matplotlib` removido (importado e nunca usado; ~435 ms de import; provado com import bloqueado). |
 | Feito | Resíduos: `sys.path.insert` e reexportações sem uso, `import numpy` local redundante, função `nome_bonito` do app (só repassava `B.nome_bonito`), lista de jogadores duplicada (sidebar e comparar). |
-| Proposto | 5 funções sem nenhum uso no app: `comparar`, `historico_jogos`, `normalizar_liga`, `ranking_geral`, `score_geral` (esta só é chamada pelas outras duas). Mantidas onde estão; apague se não usa fora do app. |
+| Feito | As 5 funções sem uso (`comparar`, `historico_jogos`, `normalizar_liga`, `ranking_geral`, `score_geral`) e outras duas (`percentil`, `carregar_dados`) foram removidas; também saíram o `global df` e a chave repetida de `pct_defesas` em `nome_bonito`. |
 | Proposto | `B.stats` traz, junto das estatísticas, colunas de identificação numéricas (`id_jogo`, `id_jogador`, `rodada`, placares). Inofensivo hoje (o app escolhe as colunas), mas poderia ser restringido. |
+
+## Desempenho
+
+Medido com 6 edições (689 linhas) e conferido contra a versão anterior: 140 blocos de resultado
+(notas, rankings, radar, selos, recordes, curiosidades, cartões, campeonato, lista de problemas...)
+em 4 escopos saíram idênticos.
+
+- `eh_goleiro` consulta um conjunto montado uma vez (antes varria a tabela a cada chamada; era chamada
+  centenas de vezes por tela).
+- O percentil do radar e dos selos é calculado uma vez por base (`_percentis_radar`), não a cada jogador.
+- O score da nota é calculado para todos os jogos de uma vez (`calcular_scores`), sem `apply` linha a linha.
+  `tests/test_notas.py` confere esse cálculo contra a fórmula escrita linha a linha: mexeu nos pesos, aumente
+  `VERSAO_FORMULA` (`calibracao.py`) e congele de novo.
+- A validação dos csv usa máscaras e agregações (só as linhas com problema viram mensagem).
+- `ranking_nota`, `notas_por_jogo`, `adicionar_adversario` e a posição efetiva dos recordes não repetem
+  filtros por jogador/jogo.
+
+## Versões
+
+`requirements.txt` fixa as versões testadas (o app foi executado com elas, inclusive com o Streamlit de
+verdade). `requirements-dev.txt` acrescenta o pytest. Pede Python 3.11 ou mais novo.
+
+## Arquivos antigos
+
+`backend.py` e `edicoes.py` (raiz do repositório) foram substituídos por `norlam/` e não são mais
+importados por nada; `__pycache__/` não deve ir para o repositório (veja o `.gitignore`).

@@ -23,12 +23,6 @@ class EstatisticasMixin:
 
         return jogador[cols].mean()
 
-    def normalizar_liga(self, features):
-        norm = (features - features.min()) / (features.max() - features.min())
-        norm = norm.fillna(0)
-
-        return norm * 100
-
     def features_por_jogador(self, dados=None):
         # "dados" permite calcular sobre um recorte (ex.: só mata-mata); sem ele, usa tudo
         dados = self.df if dados is None else dados
@@ -88,20 +82,6 @@ class EstatisticasMixin:
         ganha percentil por empatar com outros zeros)."""
         goleiro = pd.Series([self.eh_goleiro(n) for n in features.index], index=features.index)
         return (features.groupby(goleiro).rank(pct=True, method="min") * 100).clip(0, 100)
-
-    def historico_jogos(self, nome):
-        jogador = self.get_jogador(nome)
-
-        cols = [
-            "id_jogo", "rodada", "fase", "time",
-            "gols", "assists", "chutes_tentados", "chutes_no_gol"
-        ]
-
-        return jogador[cols].sort_values("id_jogo")
-
-    def percentil(self, stat):
-        grouped = self.df.groupby("nome_jogador")[stat].sum()
-        return grouped.rank(pct=True)
 
     def eficiencia_avancada(self, nome):
         j = self.get_jogador(nome).sum(numeric_only=True)

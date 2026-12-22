@@ -26,11 +26,7 @@ class RecordesMixin:
         """Uma linha por jogador em cada jogo, com os filtros aplicados e a coluna
         posicao_efetiva. É uma cópia: o cache de calcular_notas() não é alterado."""
         j = self.calcular_notas().copy()
-
-        # posição do jogo; se faltar, a predominante do jogador; senão "Sem posição"
-        predominante = j.groupby("nome_jogador")["posicao"].agg(
-            lambda s: s.mode().iloc[0] if s.notna().any() else None)
-        j["posicao_efetiva"] = j["posicao"].fillna(j["nome_jogador"].map(predominante)).fillna("Sem posição")
+        j["posicao_efetiva"] = self._posicao_efetiva_por_linha()
 
         if posicoes:
             j = j[j["posicao_efetiva"].isin(posicoes)]
@@ -44,6 +40,16 @@ class RecordesMixin:
             j = j[j["time"] == time]
 
         return j
+
+    def _posicao_efetiva_por_linha(self):
+        """Posição do jogo; se faltar, a predominante do jogador; senão "Sem posição" (calculada uma vez)."""
+        if self._posicao_efetiva is None:
+            j = self.calcular_notas()
+            predominante = j.groupby("nome_jogador")["posicao"].agg(
+                lambda s: s.mode().iloc[0] if s.notna().any() else None)
+            self._posicao_efetiva = (j["posicao"].fillna(j["nome_jogador"].map(predominante))
+                                     .fillna("Sem posição"))
+        return self._posicao_efetiva
 
     def posicoes_disponiveis(self, fase=None, time=None):
         """Posições que existem nos jogos filtrados (para montar o filtro de posição)."""

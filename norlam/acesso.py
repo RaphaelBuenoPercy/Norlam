@@ -1,5 +1,7 @@
 """Acesso básico aos dados do escopo (jogador, colunas, adversário, times)."""
 
+import pandas as pd
+
 
 class AcessoMixin:
     """Acesso básico aos dados do escopo (jogador, colunas, adversário, times)."""
@@ -30,20 +32,16 @@ class AcessoMixin:
         ]
 
     def adicionar_adversario(self):
-        global df
-
-        self.df["adversario"] = None
-
-        for jogo_id in self.df["id_jogo"].unique():
-            jogo = self.df[self.df["id_jogo"] == jogo_id]
-
-            times = jogo["time"].unique()
-
+        """Coluna `adversario`: o outro time do jogo (None enquanto só um time foi lançado)."""
+        mapa = {}
+        for id_jogo, times in self.df.groupby("id_jogo")["time"].unique().items():
             if len(times) == 2:
-                t1, t2 = times
+                mapa[(id_jogo, times[0])] = times[1]
+                mapa[(id_jogo, times[1])] = times[0]
 
-                self.df.loc[(self.df["id_jogo"] == jogo_id) & (self.df["time"] == t1), "adversario"] = t2
-                self.df.loc[(self.df["id_jogo"] == jogo_id) & (self.df["time"] == t2), "adversario"] = t1
+        self.df["adversario"] = pd.Series(
+            [mapa.get(chave) for chave in zip(self.df["id_jogo"], self.df["time"])],
+            index=self.df.index, dtype=object)
 
     # Time de cada jogador (usado nas cores e nos rankings "do time").
     # Vem dos próprios dados: se o elenco mudar, não precisa editar nada.
@@ -63,5 +61,7 @@ class AcessoMixin:
         return atual, historico
 
     def eh_goleiro(self, nome):
-        jogador = self.get_jogador(nome)
-        return (jogador["posicao"] == "GOL").any()
+        """True se o jogador atuou como goleiro em algum jogo (consulta em um conjunto, sem varrer a tabela)."""
+        if self._goleiros is None:
+            self._goleiros = set(self.df.loc[self.df["posicao"] == "GOL", "nome_jogador"])
+        return nome in self._goleiros

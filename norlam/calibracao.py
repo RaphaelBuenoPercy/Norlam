@@ -10,7 +10,7 @@ scores em escalas diferentes e nunca são comparados entre si). Por isso:
   * uma edição nova usa a calibração da edição congelada mais próxima (a anterior, ou a primeira
     seguinte) até ter a sua; para congelar a dela: python congelar_calibracao.py <edição>.
 
-Se mudar os pesos de score_linha/score_goleiro, aumente VERSAO_FORMULA e congele de novo:
+Se mudar os pesos de _scores_linha/_scores_goleiro (notas.py), aumente VERSAO_FORMULA e congele de novo:
 enquanto as versões diferirem, o app avisa e mostra notas provisórias.
 """
 
@@ -22,7 +22,7 @@ import numpy as np
 
 ARQUIVO = Path(__file__).with_name("calibracao.json")
 
-VERSAO_FORMULA = 1       # versão dos pesos de score_linha / score_goleiro (notas.py)
+VERSAO_FORMULA = 1       # versão dos pesos de _scores_linha / _scores_goleiro (notas.py)
 MIN_REFERENCIA = 15      # mínimo de jogos por grupo para congelar sem --forcar
 GRUPOS = ("linha", "goleiro")
 
@@ -36,13 +36,15 @@ def nota_por_referencia(scores, referencia):
     Cada jogo da referência ocupa o meio da sua fatia (empates dividem a mesma posição), então
     nem o melhor nem o pior da referência recebem 10.0 ou 3.0 exatos; só um score fora da
     referência recebe. Entre os pontos da referência a nota é interpolada."""
-    ref = np.sort(np.asarray(referencia, dtype=float))
+    # scores iguais até a 9ª casa são o mesmo score: sem isso, um jogo que é exatamente um ponto da
+    # referência cairia 1e-16 para um lado ou para o outro conforme a ordem das contas
+    ref = np.sort(np.round(np.asarray(referencia, dtype=float), 9))
     if ref.size == 0:
         raise ValueError("calibração sem jogos de referência")
     posicao = (np.arange(ref.size) + 0.5) / ref.size
     unicos, inverso = np.unique(ref, return_inverse=True)
     posicao_media = np.bincount(inverso, weights=posicao) / np.bincount(inverso)
-    return 3 + 7 * np.interp(np.asarray(scores, dtype=float), unicos, posicao_media, left=0.0, right=1.0)
+    return 3 + 7 * np.interp(np.round(np.asarray(scores, dtype=float), 9), unicos, posicao_media, left=0.0, right=1.0)
 
 
 class Calibracoes:
@@ -98,7 +100,7 @@ def congelar(edicao, sobrescrever=False, forcar=False, caminho=ARQUIVO):
     B = Base(int(edicao))
     if B.df.empty:
         raise ValueError(f"A {edicao}ª edição não tem jogos.")
-    scores = B.df.apply(B.score_jogo, axis=1)
+    scores = B.calcular_scores()
     grupos = B.df["posicao"].map(grupo_do_jogo)
 
     novo = {"criada_em": date.today().isoformat()}

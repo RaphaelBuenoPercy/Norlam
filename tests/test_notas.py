@@ -1,6 +1,5 @@
 """Testes da nota: calibração congelada, sem dependência entre jogos (pytest tests/test_notas.py)."""
 
-import shutil
 import sys
 from pathlib import Path
 
@@ -77,3 +76,40 @@ def test_goleiro_e_linha_usam_calibracoes_separadas():
     for grupo, g in n.groupby("grupo"):
         assert 3 < g["nota"].min() and g["nota"].max() < 10   # a própria edição de referência nunca recebe 3.0 nem 10.0
         assert abs(g["nota"].median() - 6.5) < 0.6   # mediana do grupo perto de 6.5, nos dois grupos
+
+
+# ---------- a fórmula do score não pode mudar sem aumentar VERSAO_FORMULA ----------
+
+def _score_linha_de_referencia(r):
+    """A fórmula escrita linha a linha (a versão original do app); calcular_scores() é a versão rápida."""
+    passes_eff = r["passes_certos"] / r["passes_totais"] if r["passes_totais"] else 0
+    chute_eff = r["chutes_no_gol"] / r["chutes_tentados"] if r["chutes_tentados"] else 0
+    conv_gol = r["gols"] / r["chutes_tentados"] if r["chutes_tentados"] else 0
+    drible_eff = r["dribles"] / r["dribles_tentados"] if r["dribles_tentados"] else 0
+    score = (r["gols"] * 10 + chute_eff * 2 + conv_gol * 5
+             + r["assists"] * 5.5 + r["pre_ast"] * 3 + r["chances_criadas"] * 2.5
+             + passes_eff * np.log1p(r["passes_totais"]) * 4 - r["posse_perdida"] * 0.9 + r["posse_ganha"] * 0.75
+             + r["desarmes"] * 2.5 + r["interceptacoes"] * 3 + r["bloqueios"] * 2
+             + drible_eff * np.log1p(r["dribles_tentados"]) * 5.5 - r["dribles_sofridos"] * 2)
+    if r["passes_totais"] < 5:
+        score *= 0.8
+    if passes_eff < 0.6:
+        score -= 2
+    return score
+
+
+def _score_goleiro_de_referencia(r):
+    def_eff = r["defesas"] / r["tentativas_defesa"] if r["tentativas_defesa"] else 0
+    def_dif_eff = r["defesas_dificies"] / r["tentativas_defesas_dificies"] if r["tentativas_defesas_dificies"] else 0
+    return r["defesas"] * 2 + r["defesas_dificies"] * 6 + def_eff * 10 + def_dif_eff * 6 - r["gols"] * 2
+
+
+@precisa_csv
+@pytest.mark.parametrize("edicao", [1, 2])
+def test_scores_rapidos_batem_com_a_formula_linha_a_linha(edicao):
+    if not (RAIZ / "csvs" / str(edicao) / "dados.csv").exists():
+        pytest.skip("csv da edição não encontrado")
+    B = Base(edicao)
+    esperado = B.df.apply(lambda r: _score_goleiro_de_referencia(r) if r["posicao"] == "GOL"
+                          else _score_linha_de_referencia(r), axis=1)
+    np.testing.assert_allclose(B.calcular_scores().to_numpy(), esperado.to_numpy(), rtol=1e-12, atol=1e-12)
