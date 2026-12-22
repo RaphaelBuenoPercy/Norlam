@@ -25,6 +25,7 @@ norlam/             dados e cálculos (não usa Streamlit)
   confrontos.py       confronto direto entre dois times (jogos, campanha, números coletivos)
   campeonato.py       uma edição como campeonato: tabela e resultados dos grupos, chaveamento, campeão
   fotos.py            fotos guardadas dos jogadores (fotos/<id_jogador>.png)
+  armazenamento.py    onde o admin grava seleção e fotos: disco local ou branch `dados` do GitHub
   textos.py           nome_bonito, cor_nota
 ui/                 interface (uma aba por arquivo)
   config.py           cores, categorias dos cartões, listas de porcentagens
@@ -94,7 +95,7 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   naquele cartão, sem ser guardada. Os números do cartão são gols e assistências (defesas e defesas
   difíceis, para goleiro) e as **4 estatísticas em que o jogador aparece melhor na liga**, com a posição
   dele (ex.: "#3 de 24"); só entram estatísticas de acerto (passes certos, não passes tentados). O admin
-  pode **guardar** a foto do jogador em `fotos/<id_jogador>.png` (pasta ao lado de `csvs`); a foto
+  pode **guardar** a foto do jogador (`fotos/<id_jogador>.png`, veja *Armazenamento*); a foto
   guardada vale para todas as edições e aparece sozinha nos próximos cartões.
 - **Fonte do cartão**: vem em `assets/fonte.ttf` e `assets/fonte-negrito.ttf` (DejaVu Sans, licença em
   `assets/LICENCA-fonte-DejaVu.txt`). **Essa pasta precisa ir para o repositório**: o servidor do Streamlit
@@ -105,14 +106,25 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 - **Seleção da rodada**: automática (1 goleiro + os 6 jogadores de linha de maior nota na rodada).
   A rodada 5 reúne o 3º lugar e a final.
 - **Seleção da edição**: escolhida por votação; o admin define em Rankings → Seleções → "Da edição".
-  Fica salva em `selecao_ed<N>.json`, **na mesma pasta do csv da edição** (ex.: `csvs\2\selecao_ed2.json`),
-  guardando o `id_jogador` de cada escolhido. Copie esse arquivo junto com o csv ao publicar o app.
+  Fica salva em `selecoes/selecao_ed<N>.json`, guardando o `id_jogador` de cada escolhido (veja *Armazenamento*).
 - **Admin**: senha em `ADMIN_SENHA` no `.streamlit/secrets.toml` (`ADMIN_SENHA = "..."`) ou na variável de
   ambiente `NORLAM_ADMIN_SENHA`; o campo fica na barra lateral ("🔐 Admin"). Sem senha configurada,
-  ninguém edita. Em hospedagem com disco temporário (ex.: Streamlit Community Cloud) o arquivo se perde
-  ao reiniciar: salve a seleção no computador e envie o json junto com os csv.
+  ninguém edita. A tabela "Qualidade dos dados" e os detalhes técnicos do cartão só aparecem para o admin.
 - **Confronto entre times**: aba Times (jogos entre os dois, campanha e barras de participação) e
   gráfico de participação por jogo na aba Partidas.
+
+## Armazenamento (seleção e fotos)
+
+`norlam/armazenamento.py` decide onde ficam os arquivos que o admin grava pelo app (nomes lógicos
+`selecoes/selecao_ed<N>.json` e `fotos/<id>.png`):
+
+- **Disco local** (padrão, bom para rodar no computador): a seleção na pasta do csv da edição e as fotos em
+  `fotos/`, ao lado de `csvs`. No Streamlit Cloud o disco é apagado quando o app reinicia.
+- **GitHub**, quando `GITHUB_REPO` ("dono/repositorio") e `GITHUB_TOKEN` (token com *Contents: Read and write*)
+  estão nos Secrets ou no ambiente: grava na branch `dados` (`GITHUB_BRANCH_DADOS` muda o nome), criada sozinha na
+  primeira gravação. Como não é a branch publicada, o app não reinicia; leituras ficam 60 s em cache.
+- Erros do GitHub (token errado, sem permissão, repositório inexistente) chegam à tela do admin como mensagem em
+  português; nada é gravado pela metade.
 
 ## Nota (calibração congelada)
 
@@ -124,7 +136,7 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   mostra qual). Ao terminar a edição: `python congelar_calibracao.py <edição>`. Depois de corrigir
   dados de uma edição já congelada: `python congelar_calibracao.py <edição> --sobrescrever`
   (as notas dela mudam, de propósito).
-- Mudou os pesos de `score_linha`/`score_goleiro`? Aumente `VERSAO_FORMULA` (`calibracao.py`) e
+- Mudou os pesos de `_scores_linha`/`_scores_goleiro`? Aumente `VERSAO_FORMULA` (`calibracao.py`) e
   congele todas as edições de novo; até lá o app mostra notas provisórias.
 - Radar, selos e evolução comparam goleiros só com goleiros e linha só com linha; com menos de
   `MIN_JOGOS_SELO` jogos o selo é "Em avaliação".
@@ -184,3 +196,9 @@ verdade). `requirements-dev.txt` acrescenta o pytest. Pede Python 3.11 ou mais n
 
 `backend.py` e `edicoes.py` (raiz do repositório) foram substituídos por `norlam/` e não são mais
 importados por nada; `__pycache__/` não deve ir para o repositório (veja o `.gitignore`).
+
+## Fórmula da nota: versões
+
+- **Versão 2**: saiu o desconto `gols * 2` do score do goleiro (eram os gols que o próprio goleiro marcou).
+  Nenhum outro desconto entrou no lugar. Nenhum goleiro tinha marcado gol, então nenhuma nota mudou.
+- **Versão 1**: fórmula original.

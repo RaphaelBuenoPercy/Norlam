@@ -101,7 +101,7 @@ def _score_linha_de_referencia(r):
 def _score_goleiro_de_referencia(r):
     def_eff = r["defesas"] / r["tentativas_defesa"] if r["tentativas_defesa"] else 0
     def_dif_eff = r["defesas_dificies"] / r["tentativas_defesas_dificies"] if r["tentativas_defesas_dificies"] else 0
-    return r["defesas"] * 2 + r["defesas_dificies"] * 6 + def_eff * 10 + def_dif_eff * 6 - r["gols"] * 2
+    return r["defesas"] * 2 + r["defesas_dificies"] * 6 + def_eff * 10 + def_dif_eff * 6
 
 
 @precisa_csv
@@ -113,3 +113,13 @@ def test_scores_rapidos_batem_com_a_formula_linha_a_linha(edicao):
     esperado = B.df.apply(lambda r: _score_goleiro_de_referencia(r) if r["posicao"] == "GOL"
                           else _score_linha_de_referencia(r), axis=1)
     np.testing.assert_allclose(B.calcular_scores().to_numpy(), esperado.to_numpy(), rtol=1e-12, atol=1e-12)
+
+
+def test_gols_do_goleiro_nao_mudam_o_score_dele():
+    """Versão 2 da fórmula: sem desconto de gols no score do goleiro (e nenhum outro desconto no lugar)."""
+    from norlam.calibracao import VERSAO_FORMULA
+    assert VERSAO_FORMULA == 2
+    B = Base(1)
+    goleiros = B.df[B.df["posicao"] == "GOL"]
+    com_gols = goleiros.assign(gols=goleiros["gols"] + 3)
+    pd.testing.assert_series_equal(B.calcular_scores(goleiros), B.calcular_scores(com_gols))

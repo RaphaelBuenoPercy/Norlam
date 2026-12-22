@@ -77,18 +77,24 @@ def aba_cartao(B, jogador):
         else:
             st.caption("Sem foto: o cartão mostra as iniciais do jogador.")
 
-        with st.expander("ℹ️ Detalhes técnicos"):
-            atualizado = max(_modificados(), default=0) / 1e9
-            st.caption(f"Código do cartão atualizado em "
-                       f"{datetime.fromtimestamp(atualizado).strftime('%d/%m/%Y %H:%M')} (horário do servidor). "
-                       f"Fonte: {descricao_fonte()}.")
-
         if eh_admin():
             st.divider()
             st.caption("Admin")
+            atualizado = max(_modificados(), default=0) / 1e9
+            st.caption(f"Código do cartão atualizado em "
+                       f"{datetime.fromtimestamp(atualizado).strftime('%d/%m/%Y %H:%M')} (horário do servidor). "
+                       f"Fonte: {descricao_fonte()}. Fotos guardadas em: {B.armazenamento.descricao()}.")
             if base_enviada and st.button("Guardar como foto do jogador", key=f"cartao_guardar_{jogador}"):
-                B.salvar_foto_jogador(jogador, foto)   # guarda o enquadramento escolhido
-                st.success("Foto guardada. Ela passa a aparecer nos cartões deste jogador.")
+                try:
+                    B.salvar_foto_jogador(jogador, foto)   # guarda o enquadramento escolhido
+                except (ValueError, OSError) as erro:
+                    st.error(f"Não guardei a foto: {erro}")
+                else:
+                    st.success("Foto guardada. Ela passa a aparecer nos cartões deste jogador.")
             if guardada and st.button("Remover a foto guardada", key=f"cartao_remover_{jogador}"):
-                B.remover_foto_jogador(jogador)
-                st.success("Foto removida.")
+                try:
+                    B.remover_foto_jogador(jogador)
+                except (ValueError, OSError) as erro:
+                    st.error(f"Não removi a foto: {erro}")
+                else:
+                    st.success("Foto removida.")

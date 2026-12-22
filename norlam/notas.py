@@ -61,7 +61,8 @@ class NotasMixin:
         return score
 
     def _scores_goleiro(self, d):
-        """Score de goleiro em um jogo (mesma observação de _scores_linha sobre a versão)."""
+        """Score de goleiro em um jogo (mesma observação de _scores_linha sobre a versão).
+        Versão 2: saiu o desconto `gols * 2` (os gols que o próprio goleiro marcou)."""
         def_eff = self._razao(d["defesas"], d["tentativas_defesa"])
         def_dif_eff = self._razao(d["defesas_dificies"], d["tentativas_defesas_dificies"])
 
@@ -69,8 +70,7 @@ class NotasMixin:
             d["defesas"] * 2 +
             d["defesas_dificies"] * 6 +
             def_eff * 10 +
-            def_dif_eff * 6 -
-            d["gols"] * 2
+            def_dif_eff * 6
         )
 
     def calcular_scores(self, dados=None):

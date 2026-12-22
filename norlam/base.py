@@ -14,6 +14,7 @@ from .acesso import AcessoMixin
 from .calibracao import Calibracoes
 from .constantes import (COLUNAS_COLETIVO, FASES_MATA, INDICES_RADAR,
                          PARTICIPACOES, PORCENTAGENS, STATS_RECORDE)
+from .armazenamento import armazenamento_do_ambiente
 from .campeonato import CampeonatoMixin
 from .confrontos import ConfrontosMixin
 from .estatisticas import EstatisticasMixin
@@ -47,7 +48,7 @@ class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixi
     PORCENTAGENS = PORCENTAGENS
     STATS_RECORDE = STATS_RECORDE
 
-    def __init__(self, escopo=None):
+    def __init__(self, escopo=None, armazenamento=None):
         # sem escopo, vale a variável de ambiente NORLAM_EDICAO (um número ou "todas");
         # sem ela, a 2ª edição
         if escopo is None:
@@ -58,6 +59,9 @@ class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixi
         self.MULTI = self.ESCOPO == TODAS
 
         # caches (o df não muda enquanto o app está no ar)
+        # onde o admin grava a seleção da edição e as fotos (disco local ou GitHub)
+        self.armazenamento = armazenamento or armazenamento_do_ambiente()
+
         self._notas = None              # calcular_notas
         self._goleiros = None           # eh_goleiro
         self._percentis = None          # radar e selos

@@ -101,8 +101,8 @@ def test_enquadrar_foto_escolhe_a_parte_da_foto():
 def test_foto_guardada_por_id_e_removida(B):
     assert B.foto_do_jogador("Gigio") is None
     png = enquadrar_foto(foto_de_teste())
-    caminho = B.salvar_foto_jogador("Gigio", png)
-    assert caminho.name == f"{B.id_do_jogador('Gigio')}.png"
+    chave = B.salvar_foto_jogador("Gigio", png)
+    assert chave == f"fotos/{B.id_do_jogador('Gigio')}.png"
     assert B.foto_do_jogador("Gigio") == png
     assert B.remover_foto_jogador("Gigio") and B.foto_do_jogador("Gigio") is None
     with pytest.raises(ValueError):

@@ -6,7 +6,6 @@ from datetime import date
 import pandas as pd
 
 from .constantes import ORDEM_POSICOES, TAMANHO_SELECAO_LINHA
-from .leitura import pasta_da_edicao
 
 COLUNAS_RESUMO = ["id_jogador", "nome_jogador", "time", "posicao", "grupo", "jogos", "nota", "gols", "assists"]
 
@@ -15,8 +14,8 @@ class SelecoesMixin:
     """Seleções são 1 goleiro + 6 jogadores de linha.
 
     Da rodada: os de maior nota na rodada (calculada sozinha).
-    Da edição: escolhida por votação; o admin salva em selecao_ed<N>.json, na pasta do csv da
-    edição, guardando o id_jogador de cada escolhido."""
+    Da edição: escolhida por votação; o admin salva (selecoes/selecao_ed<N>.json, veja
+    armazenamento.py) guardando o id_jogador de cada escolhido."""
 
     # ---------- peças comuns ----------
 
@@ -72,17 +71,17 @@ class SelecoesMixin:
         resumo = self._resumo_jogadores(notas[notas["edicao"] == edicao])
         return resumo.sort_values("nome_jogador", key=lambda s: s.str.lower()).reset_index(drop=True)
 
-    def arquivo_selecao_edicao(self, edicao):
-        pasta = pasta_da_edicao(int(edicao))
-        return None if pasta is None else pasta / f"selecao_ed{int(edicao)}.json"
+    @staticmethod
+    def chave_selecao_edicao(edicao):
+        return f"selecoes/selecao_ed{int(edicao)}.json"
 
     def ler_selecao_edicao(self, edicao):
         """{"goleiro": id ou None, "linha": [ids], "atualizado_em": texto} ou None se não foi definida."""
-        caminho = self.arquivo_selecao_edicao(edicao)
-        if caminho is None or not caminho.is_file():
+        bruto = self.armazenamento.ler(self.chave_selecao_edicao(edicao))
+        if bruto is None:
             return None
         try:
-            dados = json.loads(caminho.read_text(encoding="utf-8"))
+            dados = json.loads(bruto.decode("utf-8"))
         except ValueError:
             return None
         return {"goleiro": dados.get("goleiro"), "linha": list(dados.get("linha", [])),
@@ -106,7 +105,7 @@ class SelecoesMixin:
 
     def salvar_selecao_edicao(self, edicao, goleiro, linha):
         """Grava a seleção da edição (ids). goleiro pode ser None. Confere se cada id jogou na
-        edição e na função certa; devolve o caminho do arquivo."""
+        edição e na função certa; devolve o nome do arquivo gravado."""
         edicao = int(edicao)
         jogadores = self.jogadores_da_edicao(edicao).set_index("id_jogador")
         if jogadores.empty:
@@ -125,12 +124,9 @@ class SelecoesMixin:
             if i not in jogadores.index or jogadores.loc[i, "grupo"] != "linha":
                 raise ValueError(f"O id {i} não é um jogador de linha da {edicao}ª edição.")
 
-        caminho = self.arquivo_selecao_edicao(edicao)
-        if caminho is None:
-            raise FileNotFoundError(f"Não encontrei a pasta do csv da {edicao}ª edição para salvar a seleção.")
         conteudo = {"edicao": edicao, "goleiro": goleiro, "linha": linha,
                     "atualizado_em": date.today().isoformat()}
-        temporario = caminho.with_suffix(".tmp")
-        temporario.write_text(json.dumps(conteudo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        temporario.replace(caminho)   # troca de uma vez: nunca fica um arquivo pela metade
-        return caminho
+        chave = self.chave_selecao_edicao(edicao)
+        self.armazenamento.escrever(chave, (json.dumps(conteudo, ensure_ascii=False, indent=1) + "\n").encode("utf-8"),
+                                    f"Seleção da {edicao}ª edição")
+        return chave

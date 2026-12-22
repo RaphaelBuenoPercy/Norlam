@@ -53,6 +53,7 @@ def _editor(B, edicao):
     salvo = B.ler_selecao_edicao(edicao) or {"goleiro": None, "linha": []}
 
     with st.expander("🛠️ Definir a seleção da edição (admin)", expanded=not salvo["linha"]):
+        st.caption(f"Salvando em: {B.armazenamento.descricao()}.")
         opcoes_gol = [None] + goleiros
         gol_atual = salvo["goleiro"] if salvo["goleiro"] in goleiros else None
         goleiro = st.selectbox("Goleiro da seleção", opcoes_gol, index=opcoes_gol.index(gol_atual),

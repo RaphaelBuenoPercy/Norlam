@@ -22,7 +22,7 @@ import numpy as np
 
 ARQUIVO = Path(__file__).with_name("calibracao.json")
 
-VERSAO_FORMULA = 1       # versão dos pesos de _scores_linha / _scores_goleiro (notas.py)
+VERSAO_FORMULA = 2       # versão dos pesos de _scores_linha / _scores_goleiro (notas.py)
 MIN_REFERENCIA = 15      # mínimo de jogos por grupo para congelar sem --forcar
 GRUPOS = ("linha", "goleiro")
 
@@ -90,9 +90,11 @@ def congelar(edicao, sobrescrever=False, forcar=False, caminho=ARQUIVO):
 
     caminho = Path(caminho)
     atuais = Calibracoes(caminho)
-    if atuais.versao not in (None, VERSAO_FORMULA):
-        raise ValueError(f"{caminho.name} é da versão {atuais.versao} da fórmula e esta é a "
-                         f"{VERSAO_FORMULA}: apague o arquivo e congele todas as edições de novo.")
+    desatualizada = atuais.versao not in (None, VERSAO_FORMULA)
+    if desatualizada and not sobrescrever:
+        raise ValueError(f"{caminho.name} é da versão {atuais.versao} da fórmula e esta é a {VERSAO_FORMULA}. "
+                         "Com --sobrescrever o arquivo é refeito só com esta edição; depois congele de novo "
+                         "as outras edições que já estavam congeladas.")
     if int(edicao) in atuais.edicoes and not sobrescrever:
         raise ValueError(f"A {edicao}ª edição já está congelada. Congelar de novo muda as notas dela; "
                          "se é isso mesmo que você quer (ex.: depois de corrigir os dados), use --sobrescrever.")
@@ -113,7 +115,7 @@ def congelar(edicao, sobrescrever=False, forcar=False, caminho=ARQUIVO):
                              f"estável o ideal é {MIN_REFERENCIA}+. Espere mais jogos ou use --forcar.")
         novo[grupo] = [float(v) for v in sorted(s)]
 
-    edicoes = {str(e): v for e, v in atuais.edicoes.items()}
+    edicoes = {} if desatualizada else {str(e): v for e, v in atuais.edicoes.items()}
     edicoes[str(int(edicao))] = novo
     conteudo = {"versao_formula": VERSAO_FORMULA, "edicoes": dict(sorted(edicoes.items(), key=lambda kv: int(kv[0])))}
     caminho.write_text(json.dumps(conteudo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

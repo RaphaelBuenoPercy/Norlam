@@ -5,7 +5,7 @@ import streamlit as st
 
 from norlam import TODAS
 
-from .admin import painel_admin
+from .admin import eh_admin, painel_admin
 from .componentes import lista_jogadores, rotulo_jogador
 from .dados import carregar_base
 
@@ -60,7 +60,8 @@ def barra_lateral(disponiveis):
         n_jogos = B.df[["edicao", "jogo_num"]].drop_duplicates().shape[0]
 
         st.caption(f"{n_jogos} jogos · {len(jogadores_lista)} jogadores")
-        painel_qualidade(B)
+        if eh_admin():   # os erros de lançamento são para quem lança, não para o público
+            painel_qualidade(B)
         st.caption(B.descricao_calibracao())
         st.divider()
 

@@ -84,16 +84,38 @@ python tests/teste_fumaca.py         # roda o app inteiro em centenas de seleç�
 1. O repositório precisa ter `app.py`, `requirements.txt`, as pastas `norlam/`, `ui/`, `csvs/` e **`assets/`**
    (fonte do cartão; sem ela os acentos quebram) e o arquivo `norlam/calibracao.json`.
 2. Em *Advanced settings*, use Python 3.11 ou mais novo.
-3. Em *Secrets*, defina a senha do modo admin: `ADMIN_SENHA = "sua-senha"`.
+3. Em *Secrets*, defina a senha do modo admin e o acesso ao GitHub (veja abaixo):
+   `ADMIN_SENHA = "sua-senha"`.
 4. Depois de subir mudanças, use *Manage app → Reboot app* se algo parecer desatualizado.
 
-O disco do Cloud é temporário: a seleção da edição (`selecao_ed<N>.json`, na pasta do csv) e as fotos guardadas
-(`fotos/`) que o admin salvar lá somem quando o app reinicia. Salve no computador e envie os arquivos junto com os csv.
+### Guardar a seleção e as fotos (GitHub)
+
+O disco do Cloud é temporário: o que o admin salva pelo app (a **seleção da edição** e as **fotos dos jogadores**)
+sumiria quando o app reinicia. Para não perder, o app grava numa branch própria do seu repositório (padrão `dados`).
+Como não é a branch que o Streamlit publica, gravar lá **não reinicia o app**, e o histórico do git é o backup.
+
+1. No GitHub: *Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token*.
+   Em *Repository access* escolha só este repositório; em *Permissions → Repository permissions*, **Contents: Read and write**.
+2. No Streamlit Cloud: *Manage app → Settings → Secrets*, acrescente (veja `.streamlit/secrets.toml.example`):
+
+```toml
+ADMIN_SENHA = "sua-senha"
+GITHUB_REPO = "seu-usuario/nome-do-repositorio"
+GITHUB_TOKEN = "github_pat_..."
+# GITHUB_BRANCH_DADOS = "dados"     # opcional: nome da branch
+```
+
+3. Pronto: no primeiro salvamento o app cria a branch `dados`, com `selecoes/selecao_ed<N>.json` e `fotos/<id>.png`.
+   O painel de admin mostra onde está salvando ("GitHub (…, branch dados)" ou "disco local").
+
+O token fica só nos Secrets (nunca no repositório). Se o repositório é público, as fotos guardadas também são públicas.
+Sem `GITHUB_REPO` e `GITHUB_TOKEN`, o app usa o disco local (bom para rodar no seu computador).
 
 ## 🔐 Modo admin
 
 Quem tem a senha (`ADMIN_SENHA` em `.streamlit/secrets.toml` ou a variável `NORLAM_ADMIN_SENHA`) define a **seleção da
 edição** (escolhida por votação) e guarda a **foto de cada jogador** para o cartão. Sem senha configurada, ninguém edita.
+A tabela "Qualidade dos dados" (erros de lançamento) e os detalhes técnicos do cartão também só aparecem para o admin.
 
 ## 👨‍💻 Autor
 

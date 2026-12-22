@@ -44,8 +44,8 @@ def test_selecao_da_edicao_salva_e_le_pelo_id(B):
     gol = int(jog[jog["grupo"] == "goleiro"]["id_jogador"].iloc[0])
     linha = [int(i) for i in jog[jog["grupo"] == "linha"]["id_jogador"].iloc[:6]]
 
-    caminho = B.salvar_selecao_edicao(1, gol, linha)
-    assert caminho.name == "selecao_ed1.json" and caminho.is_file()
+    chave = B.salvar_selecao_edicao(1, gol, linha)
+    assert chave == "selecoes/selecao_ed1.json" and B.armazenamento.ler(chave) is not None
 
     sel = B.selecao_da_edicao(1)
     assert len(sel) == 7 and sel["grupo"].iloc[0] == "goleiro"
