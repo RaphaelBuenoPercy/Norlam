@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from .componentes import chip_time, html, jogo_html, tabela_classificacao
+from .componentes import aviso_edicao_comecando, chip_time, html, jogo_html, tabela_classificacao
 
 
 def _grupos(c):
@@ -54,6 +54,7 @@ def aba_campeonato(B):
     else:
         edicao = edicoes[0]
 
+    aviso_edicao_comecando(B)
     c = B.campeonato(edicao)
 
     if c["campeao"]:

@@ -3,6 +3,7 @@
 import pandas as pd
 import streamlit as st
 
+from . import links
 from .componentes import barras_confronto, chip_time, html, tabela_vs
 from .config import COR_NOTA
 
@@ -26,9 +27,16 @@ def aba_partidas(B):
     partidas = B.lista_partidas()
     rotulos = dict(zip(partidas["id_jogo"], partidas["label"]))
 
-    id_jogo = st.selectbox("Escolha a partida", list(partidas["id_jogo"]),
-                           format_func=lambda i: rotulos[i])
+    ids = list(partidas["id_jogo"])
+    por_link = {f"{p.edicao}-{p.jogo_num}": p.id_jogo for p in partidas.itertuples()}   # "1-3" = 3º jogo da 1ª edição
+    if st.session_state.get("partida") not in ids:
+        st.session_state.pop("partida", None)
+    links.aplicar_uma_vez("partida", "partida", ids, por_link.get)
+
+    id_jogo = st.selectbox("Escolha a partida", ids, format_func=lambda i: rotulos[i], key="partida")
     r = B.resumo_partida(id_jogo)
+    if r is not None:
+        links.gravar(partida=f"{r['edicao']}-{r['jogo_num']}")
 
     if r is None:
         st.info("Partida sem dados.")

@@ -31,6 +31,9 @@ INDICES_RADAR = ["Ataque", "Criação", "Passe", "Defesa", "Drible"]
 # com menos jogos que isso o selo do jogador é "Em avaliação" (poucos dados para classificar)
 MIN_JOGOS_SELO = 3
 
+# com menos jogos lançados que isso o site avisa que "a edição está começando"
+MIN_JOGOS_ANALISE = 4
+
 
 COLUNAS_COLETIVO = ["chutes_tentados", "chutes_no_gol", "boas_chances", "chances_criadas",
                     "passes_totais", "passes_certos", "dribles", "desarmes", "interceptacoes",

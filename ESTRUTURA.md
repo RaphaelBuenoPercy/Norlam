@@ -1,7 +1,8 @@
 # Estrutura do projeto
 
 ```
-app.py              ponto de entrada (streamlit run app.py): só monta a página
+app.py              ponto de entrada (streamlit run app.py): barra lateral, cabeçalho e a navegação
+paginas/            uma página por arquivo (pg_*.py, 3 linhas cada): chamam a função de ui/aba_*.py
 norlam/             dados e cálculos (não usa Streamlit)
   base.py             classe Base: carrega um escopo (1ª, 2ª edição ou todas) e junta os módulos abaixo
   leitura.py          acha e lê os csv (pasta csvs/<edição>/), padroniza, valida e junta as edições
@@ -27,7 +28,8 @@ norlam/             dados e cálculos (não usa Streamlit)
   fotos.py            fotos guardadas dos jogadores (fotos/<id_jogador>.png)
   armazenamento.py    onde o admin grava seleção e fotos: disco local ou branch `dados` do GitHub
   textos.py           nome_bonito, cor_nota
-ui/                 interface (uma aba por arquivo)
+ui/                 interface (uma aba por arquivo; cada uma vira uma página)
+  links.py            links diretos (?edicao=1&jogador=Gigio, ?partida=1-3): lê do endereço e grava nele
   config.py           cores, categorias dos cartões, listas de porcentagens
   estilo.py           CSS (classes .nl-*)
   componentes.py      peças reutilizadas: cartões, chips, tabela lado a lado, gráficos
@@ -64,8 +66,10 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   do valor e do contexto). Outras viram um método `_friv_...` na categoria certa, que devolve cartões
   `self._cartao(chave, categoria, titulo, valor, quem, contexto)`. Depois, o ícone em
   `ICONES_FRIVOLITIES` (`ui/config.py`); uma categoria nova entra em `CATEGORIAS_FRIVOLITIES`.
-- **Nova aba**: crie `ui/aba_<nome>.py` com `def aba_<nome>(B): ...` (use as peças de
-  `ui/componentes.py`), importe em `app.py`, inclua o nome em `st.tabs([...])` e um `with tab_<nome>:`.
+- **Nova página**: crie `ui/aba_<nome>.py` com `def aba_<nome>(B): ...` (use as peças de
+  `ui/componentes.py`), um `paginas/pg_<nome>.py` de 3 linhas (copie um existente; o prefixo `pg_` evita
+  repetir o nome de arquivos de `norlam/`) e registre com `st.Page(...)` na lista `PAGINAS` do `app.py`.
+  O contexto (`B`, edição, jogador) vem de `st.session_state["contexto"]`.
 - **Nova edição**: crie a pasta com o número dela dentro de `csvs` (ex.: `csvs\3\dados.csv`).
 - **Nova porcentagem**: `PORCENTAGENS` (`norlam/constantes.py`); para aparecer nos cartões, `PCT_CARTAO`
   em `ui/config.py`.
@@ -147,9 +151,11 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
   variável global para ela: cada sessão do app pode estar em um escopo diferente.
 - `norlam/` não importa Streamlit; `ui/` não calcula estatística (pede à `B`).
 - `calcular_notas()` devolve um DataFrame em cache: não modifique o resultado (copie antes).
-- O Streamlit desenha todas as abas na mesma execução: dois widgets iguais (mesmo tipo, rótulo e
-  opções) em abas diferentes dão `StreamlitDuplicateElementId`. Passe `key="<aba>_<nome>"` (ex.:
-  `key="xy_posicao"`) em widgets que possam repetir. O teste de fumaça detecta esse erro.
+- No site só a página aberta roda, mas o teste de fumaça roda todas juntas: dois widgets iguais (mesmo
+  tipo, rótulo e opções) em páginas diferentes dão `StreamlitDuplicateElementId` lá. Passe
+  `key="<aba>_<nome>"` (ex.: `key="xy_posicao"`) em widgets que possam repetir.
+- Widgets de uma página somem (e voltam ao padrão) quando se sai dela; a barra lateral (edição, time,
+  jogador) é a que persiste entre páginas.
 - Depois de mexer: `python tests/teste_fumaca.py` (precisa dar "N/N cenários ok") e `python -m pytest tests`.
 
 ## Refatoração (antes → depois)
@@ -202,3 +208,18 @@ importados por nada; `__pycache__/` não deve ir para o repositório (veja o `.g
 - **Versão 2**: saiu o desconto `gols * 2` do score do goleiro (eram os gols que o próprio goleiro marcou).
   Nenhum outro desconto entrou no lugar. Nenhum goleiro tinha marcado gol, então nenhuma nota mudou.
 - **Versão 1**: fórmula original.
+
+## Navegação e visual
+
+- **Páginas, não abas** (`st.navigation`, menu no topo): o Streamlit roda só a página aberta (mais rápido) e
+  cada uma tem endereço próprio (`/jogador`, `/times`, `/campeonato`, `/graficos-xy`...).
+- **Links diretos**: o endereço leva a edição (`?edicao=1`, `2` ou `todas`), o jogador (`?jogador=Gigio`) e, em
+  Partidas, o jogo (`?partida=1-3` = 3º jogo da 1ª edição). Valores inválidos são ignorados. Link serve só como
+  valor inicial: depois quem manda é a escolha na tela, e o endereço acompanha.
+- **Contraste do Bravo**: chips de cor escura ganham contorno claro (`chip_time`); nos gráficos o Bravo é
+  grafite com contorno branco (`COR_PLOT` em `ui/config.py`).
+- **Celular**: tabelas largas rolam para o lado (`.nl-rolagem`), cartões e chaveamento se reorganizam (`@media`
+  em `ui/estilo.py`) e os filtros menos usados dos Recordes ficam recolhidos.
+- **Edição começando**: com menos de `MIN_JOGOS_ANALISE` (4) jogos lançados, Times, Campeonato, Rankings,
+  Recordes e Gráficos XY mostram um aviso no topo (`aviso_edicao_comecando`).
+

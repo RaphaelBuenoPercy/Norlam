@@ -5,9 +5,16 @@ import streamlit as st
 
 from norlam import TODAS
 
+from . import links
 from .admin import eh_admin, painel_admin
 from .componentes import lista_jogadores, rotulo_jogador
 from .dados import carregar_base
+
+
+def escopo_do_link(texto):
+    if texto == TODAS:
+        return TODAS
+    return int(texto) if texto.isdigit() else None
 
 
 def rotulo_escopo(escopo):
@@ -43,7 +50,8 @@ def barra_lateral(disponiveis):
     with st.sidebar:
         st.markdown("## ⚽ Norlam")
 
-        escopo = st.radio("Dados exibidos", opcoes_escopo, format_func=rotulo_escopo)
+        links.aplicar_uma_vez("escopo", "edicao", opcoes_escopo, escopo_do_link)
+        escopo = st.radio("Dados exibidos", opcoes_escopo, format_func=rotulo_escopo, key="escopo")
 
         try:
             B = carregar_base(escopo)
@@ -71,11 +79,16 @@ def barra_lateral(disponiveis):
             p for p in jogadores_lista
             if time_filtro == "Todos" or B.mapa_times.get(p) == time_filtro.lower()
         ]
-        jogador = st.selectbox("Jogador", opcoes_jogador,
-                               format_func=lambda p: rotulo_jogador(B, p))
+        if st.session_state.get("jogador") not in opcoes_jogador:   # o filtro de time mudou a lista
+            st.session_state.pop("jogador", None)
+        links.aplicar_uma_vez("jogador", "jogador", opcoes_jogador)
+        jogador = st.selectbox("Jogador", opcoes_jogador, format_func=lambda p: rotulo_jogador(B, p),
+                               key="jogador")
+        links.gravar(edicao=escopo, jogador=jogador)
 
-        st.caption("O jogador escolhido aqui aparece na aba **Jogador** "
-                   "e já vem selecionado na aba **Comparar**.")
+        st.caption("O jogador escolhido aqui aparece na página **Jogador** e já vem selecionado em "
+                   "**Comparar**. O endereço do navegador leva a edição, o jogador e o jogo escolhidos: "
+                   "é só copiar e mandar.")
 
         st.divider()
         if st.button("🔄 Recarregar dados"):

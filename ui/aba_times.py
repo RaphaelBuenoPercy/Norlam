@@ -3,7 +3,8 @@
 import pandas as pd
 import streamlit as st
 
-from .componentes import barras_confronto, chip_time, grid_cards, html, tabela_classificacao
+from .componentes import (aviso_edicao_comecando, barras_confronto, chip_time, grid_cards, html,
+                          tabela_classificacao)
 
 
 # =========================================================
@@ -62,6 +63,8 @@ def _confronto(B):
 
 
 def aba_times(B):
+    aviso_edicao_comecando(B)
+
     # ---------- classificação ----------
     st.markdown("##### 🏁 Classificação")
     modo = st.radio("Jogos considerados", ["Todos os jogos", "Só fase de grupos"], horizontal=True)
@@ -92,7 +95,7 @@ def aba_times(B):
             celulas += f"<td class='{cls}'>{r[c]:.{casas}f}</td>"
         corpo += f"<tr><td class='esq'>{chip_time(r['time'])}</td><td>{int(r['jogos'])}</td>{celulas}</tr>"
     cab = "<th class=esq>TIME</th><th>JOGOS</th>" + "".join(f"<th>{t.upper()}</th>" for _, t, _, _ in colunas)
-    html(f"<table class='nl-tab'><tr>{cab}</tr>{corpo}</table>")
+    html(f"<div class='nl-rolagem'><table class='nl-tab'><tr>{cab}</tr>{corpo}</table></div>")
     st.caption("Soma dos jogadores do time em cada jogo (gols vêm do placar). "
                "Em verde, o melhor time em cada coluna.")
 

@@ -12,7 +12,8 @@ CORES_CHIP = {
     "Delta":   ("#1E88E5", "#FFFFFF"),
 }
 
-COR_PLOT = {"Alfa": "white", "Bravo": "black", "Charlie": "red", "Delta": "blue"}
+# o Bravo é preto na camisa, mas preto puro some no tema escuro: nos gráficos vai de grafite (com contorno branco)
+COR_PLOT = {"Alfa": "white", "Bravo": "#3A3F47", "Charlie": "red", "Delta": "blue"}
 
 COR_NOTA = {"green": "#2ecc71", "orange": "#f39c12", "red": "#e74c3c"}
 

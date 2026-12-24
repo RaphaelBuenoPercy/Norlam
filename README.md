@@ -14,7 +14,7 @@ notas, rankings, recordes e cartões de jogador para compartilhar.
 
 ## ✨ O que o app tem
 
-| Aba | O que mostra |
+| Página | O que mostra |
 |---|---|
 | 👤 **Jogador** | Visão geral com a posição do jogador na liga em cada estatística, eficiência, jogo a jogo, splits (grupos x mata-mata, por adversário, evolução entre edições) e o **🪪 Cartão compartilhável** |
 | ⚔️ **Comparar** | Dois jogadores lado a lado (média por jogo ou total) com radar |
@@ -26,6 +26,10 @@ notas, rankings, recordes e cartões de jogador para compartilhar.
 | 📈 **Gráficos XY** | Dispersão entre duas estatísticas, com mínimo de tentativas separado para cada eixo |
 
 Dá para ver uma edição por vez ou **todas as edições juntas**.
+
+**Links diretos:** o endereço do navegador leva a página, a edição e o jogador escolhidos, é só copiar e mandar no WhatsApp:
+`/jogador?edicao=1&jogador=Gigio` ou `/partidas?edicao=1&partida=1-3` (3º jogo da 1ª edição).
+No celular as tabelas rolam para o lado e os filtros menos usados ficam recolhidos.
 
 ## 🧮 Como a nota funciona
 
@@ -51,9 +55,9 @@ Dá para ver uma edição por vez ou **todas as edições juntas**.
 - **Entrada dos dados (R):** `Criacao_base_de_dados.R` → `Adicionando_dados_ed2.R` (ou o da edição) →
   `Estatisticas_Partidas.R` → `Utilitarios.R`, que exporta `csvs/<edição>/dados.csv`.
 - **Cálculos (Python/Pandas):** pacote `norlam/` (sem Streamlit): leitura, validação, notas, rankings, recordes, times...
-- **Interface (Streamlit/Plotly):** `app.py` e `ui/`, uma aba por arquivo. O cartão do jogador é desenhado com Pillow.
+- **Interface (Streamlit/Plotly):** `app.py`, `paginas/` e `ui/` (uma página por assunto, cada uma com endereço próprio). O cartão do jogador é desenhado com Pillow.
 
-O mapa completo, as regras do projeto e como adicionar abas, recordes e curiosidades estão em [`ESTRUTURA.md`](ESTRUTURA.md).
+O mapa completo, as regras do projeto e como adicionar páginas, recordes e curiosidades estão em [`ESTRUTURA.md`](ESTRUTURA.md).
 
 ## 🚀 Executar localmente
 

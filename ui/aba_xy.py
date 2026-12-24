@@ -5,7 +5,7 @@ import plotly.express as px
 
 from norlam import TODAS
 
-from .componentes import estilo_grafico
+from .componentes import aviso_edicao_comecando, estilo_grafico
 from .config import COR_PLOT, PCT_GOLEIRO, PCT_LINHA
 from .dados import carregar_base
 
@@ -33,6 +33,7 @@ def filtrar_fase(dados, fase):
 def aba_xy(B, escopo, disponiveis):
     # Os filtros desta aba valem só para o gráfico (não dependem da barra lateral);
     # as edições já vêm marcadas conforme a barra lateral.
+    aviso_edicao_comecando(B)
     Bx = carregar_base(TODAS) if len(disponiveis) > 1 else B
 
     st.caption("Cada ponto é um jogador. Estatísticas “média/jogo” são a média por partida; "

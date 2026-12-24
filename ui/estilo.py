@@ -79,5 +79,24 @@ CSS = """
 .nl-chave .coluna { flex:1 1 240px; min-width:240px; display:flex; flex-direction:column;
   justify-content:space-around; gap:.7rem; }
 .nl-chave .titulo { font-size:.72rem; letter-spacing:.08em; opacity:.65; text-align:center; }
+
+/* tabelas largas rolam para o lado em vez de espremer ou estourar a tela */
+.nl-rolagem { overflow-x:auto; -webkit-overflow-scrolling:touch; margin-bottom:.4rem; }
+.nl-rolagem .nl-tab { min-width:540px; }
+
+/* celular */
+@media (max-width: 640px) {
+  .block-container { padding:1rem .8rem 3rem; }
+  .nl-hero { flex-direction:column; align-items:flex-start; gap:.6rem; padding:1rem; }
+  .nl-hero .nome { font-size:1.55rem; }
+  .nl-hero-mini .nome { font-size:1.25rem; }
+  .nl-nota { margin-left:0; text-align:left; min-width:0; }
+  .nl-nota .valor { font-size:2.2rem; }
+  .nl-grid { grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); }
+  .nl-grid-largo, .nl-jogos { grid-template-columns:1fr; }
+  .nl-chave .coluna { flex-basis:85%; min-width:230px; }
+  .nl-tab, .nl-vs { font-size:.85rem; }
+  .nl-card .valor { font-size:1.45rem; }
+}
 </style>
 """

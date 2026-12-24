@@ -23,10 +23,26 @@ def time_do(B, jogador):
     return B.mapa_times.get(jogador, "").capitalize()
 
 
+def _eh_escuro(cor_hex):
+    r, g, b = (int(cor_hex.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    return 0.299 * r + 0.587 * g + 0.114 * b < 70
+
+
 def chip_time(nome_time, rotulo=None):
     fundo, texto = CORES_CHIP.get(nome_time, ("#555555", "#FFFFFF"))
-    return (f"<span class='nl-chip' style='background:{fundo};color:{texto}'>"
+    # camisa preta (Bravo) some no tema escuro: ganha um contorno claro
+    borda = "border-color:rgba(255,255,255,.7);" if _eh_escuro(fundo) else ""
+    return (f"<span class='nl-chip' style='background:{fundo};color:{texto};{borda}'>"
             f"{rotulo or nome_time or '—'}</span>")
+
+
+def aviso_edicao_comecando(B):
+    """Banner para as páginas de rankings, recordes e gráficos quando há poucos jogos lançados."""
+    if B.edicao_comecando():
+        n = B.total_de_jogos()
+        st.info(f"🌱 A edição está começando: {'só ' if n < 2 else ''}{n} "
+                f"jogo{'s' if n != 1 else ''} lançado{'s' if n != 1 else ''} até agora. "
+                "Rankings, recordes e gráficos ficam mais interessantes depois da 2ª rodada.")
 
 
 def chips_times(B, jogador):
@@ -209,7 +225,7 @@ def tabela_vs(cab_a, cab_b, linhas):
         )
 
     cabecalho = f"<tr class='head'><td>{cab_a}</td><td></td><td>{cab_b}</td></tr>"
-    html(f"<table class='nl-vs'>{cabecalho}{corpo}</table>")
+    html(f"<div class='nl-rolagem'><table class='nl-vs'>{cabecalho}{corpo}</table></div>")
 
     return vitorias
 
@@ -253,7 +269,7 @@ def tabela_classificacao(cl):
         )
     cab = "".join(f"<th{' class=esq' if t == 'TIME' else ''}>{t}</th>"
                   for t in ["#", "TIME", "J", "V", "E", "D", "GP", "GC", "SG", "PTS"])
-    html(f"<table class='nl-tab'><tr>{cab}</tr>{linhas}</table>")
+    html(f"<div class='nl-rolagem'><table class='nl-tab'><tr>{cab}</tr>{linhas}</table></div>")
 
 
 def jogo_html(jogo, meta=""):
@@ -282,4 +298,4 @@ def tabela_nl(cabecalhos, linhas, esquerda=()):
         tds = "".join(f"<td{' class=esq' if i in esquerda else ''}>{c}</td>"
                       for i, c in enumerate(celulas))
         corpo += f"<tr class='{'lider' if k == 0 else ''}'>{tds}</tr>"
-    html(f"<table class='nl-tab'><tr>{cab}</tr>{corpo}</table>")
+    html(f"<div class='nl-rolagem'><table class='nl-tab'><tr>{cab}</tr>{corpo}</table></div>")

@@ -37,7 +37,7 @@ class FakeSt(Dummy):
     def __init__(self, escolhas):
         self.escolhas, self.opcoes, self.html = escolhas, {}, []
         self._ids, self._keys = set(), set()
-        self.session_state = {}
+        self.session_state, self.query_params = {}, {}
 
     def _registrar(self, tipo, rotulo, *partes, **kwargs):
         """Como o Streamlit: o ID do widget vem do tipo + parâmetros. Dois widgets com o mesmo
@@ -53,6 +53,16 @@ class FakeSt(Dummy):
         self._ids.add(ident)
 
     def tabs(self, rotulos): return [Dummy() for _ in rotulos]
+
+    def Page(self, caminho, **k): return SimpleNamespace(caminho=caminho, **k)
+
+    def navigation(self, paginas, **k):
+        """No site só a página aberta roda; no teste rodam todas, para cobrir tudo de uma vez
+        (e conferir que dois widgets não repetem o mesmo rótulo)."""
+        def rodar_todas():
+            for pagina in paginas:
+                runpy.run_path(str(RAIZ / pagina.caminho), run_name="__main__")
+        return SimpleNamespace(run=rodar_todas)
     def columns(self, spec, **k): return [FakeCol(self) for _ in range(spec if isinstance(spec, int) else len(spec))]
 
     def _escolher(self, rotulo, opcoes, index=0, format_func=str, tipo="selectbox", **extra):

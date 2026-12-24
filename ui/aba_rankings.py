@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 import plotly.express as px
 
-from .componentes import estilo_grafico, html, time_do
+from .componentes import aviso_edicao_comecando, estilo_grafico, html, time_do
 from .config import CORES_CHIP, COR_PLOT
 from .secao_selecoes import secao_selecoes
 
@@ -36,6 +36,7 @@ def lista_ranking(B, titulo, serie, n=5, casas=0):
 
 
 def aba_rankings(B, escopo):
+    aviso_edicao_comecando(B)
     r_gols, r_assists, r_mvp, r_nota = dados_rankings(escopo, B)
 
     # mínimo de jogos: vale para a nota (destaque e ranking) e para "Média por jogo"
