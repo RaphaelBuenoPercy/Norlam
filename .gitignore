@@ -47,3 +47,7 @@ norlam/__pycache__/recordes.cpython-311.pyc
 norlam/__pycache__/fotos.cpython-311.pyc
 norlam/__pycache__/campeonato.cpython-311.pyc
 ui/__pycache__/aba_recordes.cpython-311.pyc
+ui/__pycache__/aba_cartao.cpython-311.pyc
+ui/__pycache__/aba_hall.cpython-311.pyc
+ui/__pycache__/cartao_imagem.cpython-311.pyc
+ui/__pycache__/trofeus_texto.cpython-311.pyc

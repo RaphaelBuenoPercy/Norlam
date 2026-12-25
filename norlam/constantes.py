@@ -53,8 +53,10 @@ def rotulo_etapa(fase, etapa):
     return f"{etapa} · Grupos" if fase == "Grupos" else etapa
 
 
-# seleções (da rodada e da edição): 1 goleiro + 6 jogadores de linha (jogo de 7)
-TAMANHO_SELECAO_LINHA = 6
+# seleções: da rodada = 1 goleiro + 6 de linha (jogo de 7); da edição = 11 jogadores (1 goleiro + 10 de
+# linha), para reconhecer mais gente
+TAMANHO_SELECAO_RODADA_LINHA = 6
+TAMANHO_SELECAO_EDICAO_LINHA = 10
 
 # ordem das posições de linha na seleção, da defesa para o ataque
 ORDEM_POSICOES = ["Fixo", "Ala", "Meia", "Pivô", "Atacante"]
@@ -80,4 +82,24 @@ ROTULOS_CARTAO = {
     "desarmes": "Desarmes", "interceptacoes": "Interceptações", "bloqueios": "Bloqueios",
     "posse_ganha": "Posse ganha", "chutes_no_gol": "Chutes no gol",
     "boas_chances_convertidas": "Chances convertidas", "dribles": "Dribles certos",
+}
+
+
+# ---------------------------------------------------------
+# TROFÉUS E HALL DA FAMA
+# Prêmios de uma edição só existem depois que ela termina (a final foi jogada), menos a seleção da
+# edição e o hall da fama, que o admin define.
+# ---------------------------------------------------------
+TAMANHO_HALL_POR_EDICAO = 2     # só entram 2 jogadores no Hall da Fama por edição
+MIN_JOGOS_TROFEU = 3            # mínimo de jogos para disputar craque e melhor goleiro
+
+# chave: (título, emoji, ordem de importância na tela)
+TROFEUS = {
+    "hall_da_fama": ("Hall da Fama", "🏛️", 0),
+    "campeao": ("Campeão", "🏆", 1),
+    "craque": ("Craque", "⭐", 2),
+    "artilheiro": ("Artilheiro", "👟", 3),
+    "melhor_goleiro": ("Melhor goleiro", "🧤", 4),
+    "garcom": ("Garçom", "🎯", 5),
+    "selecao_edicao": ("Seleção da edição", "🎖️", 6),
 }
