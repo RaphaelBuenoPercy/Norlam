@@ -5,15 +5,15 @@ from datetime import date
 
 import pandas as pd
 
-from .constantes import ORDEM_POSICOES, TAMANHO_SELECAO_LINHA
+from .constantes import ORDEM_POSICOES, TAMANHO_SELECAO_EDICAO_LINHA, TAMANHO_SELECAO_RODADA_LINHA
 
 COLUNAS_RESUMO = ["id_jogador", "nome_jogador", "time", "posicao", "grupo", "jogos", "nota", "gols", "assists"]
 
 
 class SelecoesMixin:
-    """Seleções são 1 goleiro + 6 jogadores de linha.
+    """Seleção da rodada: 1 goleiro + 6 de linha. Seleção da edição: 11 jogadores (1 goleiro + 10 de linha).
 
-    Da rodada: os de maior nota na rodada (calculada sozinha).
+    Da rodada: 1 goleiro + 6 de linha, os de maior nota na rodada (calculada sozinha).
     Da edição: escolhida por votação; o admin salva (selecoes/selecao_ed<N>.json, veja
     armazenamento.py) guardando o id_jogador de cada escolhido."""
 
@@ -61,7 +61,7 @@ class SelecoesMixin:
         r = resumo.assign(ga=resumo["gols"] + resumo["assists"]).sort_values(
             ["nota", "ga", "nome_jogador"], ascending=[False, False, True]).drop(columns="ga")
         return pd.concat([r[r["grupo"] == "goleiro"].head(1),
-                          r[r["grupo"] == "linha"].head(TAMANHO_SELECAO_LINHA)], ignore_index=True)
+                          r[r["grupo"] == "linha"].head(TAMANHO_SELECAO_RODADA_LINHA)], ignore_index=True)
 
     # ---------- seleção da edição ----------
 
@@ -114,8 +114,9 @@ class SelecoesMixin:
         linha = [int(i) for i in linha]
         if len(set(linha)) != len(linha):
             raise ValueError("Há jogador repetido na seleção.")
-        if len(linha) > TAMANHO_SELECAO_LINHA:
-            raise ValueError(f"A seleção tem no máximo {TAMANHO_SELECAO_LINHA} jogadores de linha.")
+        if len(linha) > TAMANHO_SELECAO_EDICAO_LINHA:
+            raise ValueError(f"A seleção tem no máximo {TAMANHO_SELECAO_EDICAO_LINHA} jogadores de linha "
+                             f"(mais o goleiro, são {TAMANHO_SELECAO_EDICAO_LINHA + 1}).")
         if goleiro is not None:
             goleiro = int(goleiro)
             if goleiro not in jogadores.index or jogadores.loc[goleiro, "grupo"] != "goleiro":

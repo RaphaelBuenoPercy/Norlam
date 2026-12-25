@@ -1,6 +1,7 @@
 """Onde ficam os arquivos que o admin grava pelo app: a seleção da edição e as fotos dos jogadores.
 
-Os arquivos têm um nome lógico ("selecoes/selecao_ed2.json", "fotos/12.png") e podem ficar em:
+Os arquivos têm um nome lógico ("selecoes/selecao_ed2.json", "hall/hall_ed2.json", "fotos/12.png") e
+podem ficar em:
 
   * disco local (padrão): ao lado dos csv. No Streamlit Cloud o disco é apagado quando o app
     reinicia, então serve para uso no computador;
@@ -46,8 +47,10 @@ class ArmazenamentoLocal:
         tipo, _, nome = chave.partition("/")
         if tipo == "fotos":
             return pasta_fotos() / nome
-        achou = re.fullmatch(r"selecao_ed(\d+)\.json", nome) if tipo == "selecoes" else None
-        if achou:                      # a seleção fica na pasta do csv da edição
+        achou = None
+        if tipo in ("selecoes", "hall"):
+            achou = re.fullmatch(r"(?:selecao|hall)_ed(\d+)\.json", nome)
+        if achou:                      # seleção e hall ficam na pasta do csv da edição
             pasta = pasta_da_edicao(int(achou.group(1)))
             return None if pasta is None else pasta / nome
         raise ValueError(f"Arquivo desconhecido: {chave!r}")

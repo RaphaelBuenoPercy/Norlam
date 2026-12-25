@@ -32,12 +32,13 @@ from .selecoes import SelecoesMixin
 from .splits import SplitsMixin
 from .textos import TextosMixin
 from .times import TimesMixin
+from .trofeus import TrofeusMixin
 
 
 class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixin,
            SplitsMixin, TimesMixin, PartidasMixin, RecordesMixin, FrivolitiesMixin,
            FrivolitiesAtuacoesMixin, FrivolitiesCarreiraMixin, SelecoesMixin, ConfrontosMixin, CampeonatoMixin,
-           FotosMixin, TextosMixin):
+           FotosMixin, TrofeusMixin, TextosMixin):
     """Dados de um escopo: um número de edição (1, 2...) ou "todas"."""
 
     # constantes acessíveis como B.PORCENTAGENS, B.INDICES_RADAR...
@@ -66,6 +67,7 @@ class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixi
         self._goleiros = None           # eh_goleiro
         self._percentis = None          # radar e selos
         self._posicao_efetiva = None    # recordes
+        self._premios = None            # troféus calculados dos números
         self.calibracoes = Calibracoes()   # calibração congelada da nota (calibracao.json)
 
         # self.problemas: o que a validação achou nos csv (DataFrame; vazio = tudo certo)
