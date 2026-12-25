@@ -109,7 +109,17 @@ class FakeSt(Dummy):
     def stop(self): raise StopApp()
     def _decorador(self, *a, **k): return a[0] if a and callable(a[0]) else (lambda f: f)
     cache_data = _decorador
-    cache_resource = _decorador
+
+    def cache_resource(self, *a, **k):
+        """Como o do Streamlit: uma chamada por argumentos (senão a base de carreira seria refeita a cada uso)."""
+        def decorar(f):
+            guardado = {}
+            def memorizada(*args):
+                if args not in guardado:
+                    guardado[args] = f(*args)
+                return guardado[args]
+            return memorizada
+        return decorar(a[0]) if a and callable(a[0]) else decorar
 
     @property
     def sidebar(self): return Dummy()
@@ -221,6 +231,10 @@ def cenarios():
         Image.new("RGB", (900, 1300), (90, 120, 170)).save(foto, "JPEG")
         lista.append((f"{escopo}|cartao com foto", {**base, "Foto para o cartão (opcional)": foto.getvalue(),
                       "Senha de admin": "senha-de-teste", "Posição horizontal": 20, "Posição vertical": 80, "Zoom": 2.0}))
+
+        # Hall da Fama (sempre com todas as edições) e seleção da edição com o admin logado
+        lista.append((f"{escopo}|hall", base))
+        lista.append((f"{escopo}|hall admin", {**base, "Senha de admin": "senha-de-teste"}))
 
         lista.append((f"{escopo}|recorde sem resultado", {**base, "Seção": secoes[0], "Estatística do recorde": "gols",
                       "Posições (vazio = todas)": ["GOL"], "Fase dos jogos": "Mata-Mata"}))

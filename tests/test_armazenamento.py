@@ -176,13 +176,13 @@ def B(tmp_path, monkeypatch):
 def test_selecao_da_edicao_vai_para_o_github_e_nao_para_o_disco(B, tmp_path):
     jog = B.jogadores_da_edicao(1)
     gol = int(jog[jog["grupo"] == "goleiro"]["id_jogador"].iloc[0])
-    linha = [int(i) for i in jog[jog["grupo"] == "linha"]["id_jogador"].iloc[:6]]
+    linha = [int(i) for i in jog[jog["grupo"] == "linha"]["id_jogador"].iloc[:10]]
     assert B.salvar_selecao_edicao(1, gol, linha) == "selecoes/selecao_ed1.json"
 
     assert "selecoes/selecao_ed1.json" in B.falso.branches["dados"]
     assert not list(tmp_path.rglob("selecao_ed1.json"))                       # nada no disco local
     sel = B.selecao_da_edicao(1)
-    assert len(sel) == 7 and set(sel["id_jogador"]) == {gol, *linha}
+    assert len(sel) == 11 and set(sel["id_jogador"]) == {gol, *linha}
 
 
 def test_foto_do_jogador_vai_para_o_github(B):

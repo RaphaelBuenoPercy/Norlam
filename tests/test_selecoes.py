@@ -42,13 +42,13 @@ def test_selecao_da_edicao_salva_e_le_pelo_id(B):
     assert B.selecao_da_edicao(1) is None
     jog = B.jogadores_da_edicao(1)
     gol = int(jog[jog["grupo"] == "goleiro"]["id_jogador"].iloc[0])
-    linha = [int(i) for i in jog[jog["grupo"] == "linha"]["id_jogador"].iloc[:6]]
+    linha = [int(i) for i in jog[jog["grupo"] == "linha"]["id_jogador"].iloc[:10]]
 
     chave = B.salvar_selecao_edicao(1, gol, linha)
     assert chave == "selecoes/selecao_ed1.json" and B.armazenamento.ler(chave) is not None
 
     sel = B.selecao_da_edicao(1)
-    assert len(sel) == 7 and sel["grupo"].iloc[0] == "goleiro"
+    assert len(sel) == 11 and sel["grupo"].iloc[0] == "goleiro"
     assert set(sel["id_jogador"]) == {gol, *linha}
     assert B.ler_selecao_edicao(1)["atualizado_em"]
 
@@ -56,9 +56,9 @@ def test_selecao_da_edicao_salva_e_le_pelo_id(B):
 def test_selecao_da_edicao_recusa_ids_errados(B):
     jog = B.jogadores_da_edicao(1)
     gol = int(jog[jog["grupo"] == "goleiro"]["id_jogador"].iloc[0])
-    linha = [int(i) for i in jog[jog["grupo"] == "linha"]["id_jogador"].iloc[:7]]
+    linha = [int(i) for i in jog[jog["grupo"] == "linha"]["id_jogador"].iloc[:11]]
     with pytest.raises(ValueError, match="no máximo"):
-        B.salvar_selecao_edicao(1, gol, linha)                 # 7 de linha
+        B.salvar_selecao_edicao(1, gol, linha)                 # 11 de linha (+ goleiro = 12)
     with pytest.raises(ValueError, match="goleiro"):
         B.salvar_selecao_edicao(1, linha[0], linha[1:3])       # um jogador de linha no gol
     with pytest.raises(ValueError, match="linha"):

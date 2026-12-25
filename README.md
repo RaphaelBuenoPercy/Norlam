@@ -16,13 +16,14 @@ notas, rankings, recordes e cartões de jogador para compartilhar.
 
 | Página | O que mostra |
 |---|---|
-| 👤 **Jogador** | Visão geral com a posição do jogador na liga em cada estatística, eficiência, jogo a jogo, splits (grupos x mata-mata, por adversário, evolução entre edições) e o **🪪 Cartão compartilhável** |
+| 👤 **Jogador** | Visão geral com a posição do jogador na liga em cada estatística, eficiência, jogo a jogo, splits (grupos x mata-mata, por adversário, evolução entre edições) o **🪪 Cartão compartilhável** (com foto opcional) e os **troféus** da carreira |
 | ⚔️ **Comparar** | Dois jogadores lado a lado (média por jogo ou total) com radar |
 | 🏟️ **Times** | Classificação, médias coletivas, elenco e **confronto entre dois times** |
 | 🏁 **Campeonato** | Tabela e resultados da fase de grupos, chaveamento do mata-mata e campeão |
 | 📋 **Partidas** | Resumo do jogo: placar, MVP, números coletivos, gráfico de participação e box score |
-| 🏆 **Rankings** | Destaques, **seleção da rodada** (automática) e **seleção da edição** (por votação), ranking por estatística |
+| 🏆 **Rankings** | Destaques, **seleção da rodada** (automática, 7 jogadores) e **seleção da edição** (por votação, 11 jogadores), com **imagem para baixar**, e ranking por estatística |
 | 🏅 **Recordes** | Em um jogo, em uma edição e de todos os tempos (com mínimo de tentativas nas porcentagens), mais as curiosidades (*frivolities*) |
+| 🏛️ **Hall da Fama** | Os 2 jogadores de cada edição, os campeões e os prêmios (craque, artilheiro, garçom, melhor goleiro) |
 | 📈 **Gráficos XY** | Dispersão entre duas estatísticas, com mínimo de tentativas separado para cada eixo |
 
 Dá para ver uma edição por vez ou **todas as edições juntas**.
@@ -109,7 +110,7 @@ GITHUB_TOKEN = "github_pat_..."
 # GITHUB_BRANCH_DADOS = "dados"     # opcional: nome da branch
 ```
 
-3. Pronto: no primeiro salvamento o app cria a branch `dados`, com `selecoes/selecao_ed<N>.json` e `fotos/<id>.png`.
+3. Pronto: no primeiro salvamento o app cria a branch `dados`, com `selecoes/selecao_ed<N>.json`, `hall/hall_ed<N>.json` e `fotos/<id>.png`.
    O painel de admin mostra onde está salvando ("GitHub (…, branch dados)" ou "disco local").
 
 O token fica só nos Secrets (nunca no repositório). Se o repositório é público, as fotos guardadas também são públicas.

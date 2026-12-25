@@ -60,7 +60,8 @@ def test_senha_errada_nao_entra():
 
 # ---------- páginas (cada uma com endereço próprio) ----------
 
-PAGINAS = ["jogador", "comparar", "times", "campeonato", "partidas", "rankings", "recordes", "graficos_xy"]
+PAGINAS = ["jogador", "comparar", "times", "campeonato", "partidas", "rankings", "recordes", "hall_da_fama",
+           "graficos_xy"]
 
 
 @pytest.mark.parametrize("escopo", [1, 2, "todas"])
@@ -171,3 +172,75 @@ def test_tabelas_rolam_no_celular():
     soltas = [p.name for p, texto in fontes.items()
               if re.search(r"""html\(f?["']<table""", texto)]       # tabela sem o <div class='nl-rolagem'>
     assert tabelas and not soltas
+
+
+# ---------- troféus e Hall da Fama ----------
+
+def entrar_como_admin(at):
+    at.sidebar.text_input[0].set_value("senha-de-teste").run()
+    return at
+
+
+def test_campeao_mostra_trofeu_no_perfil_mesmo_vendo_so_uma_edicao():
+    from norlam import Base
+    B = Base("todas")
+    campeoes = B.premios_por_edicao()[0]["premios"]["campeao"]
+    nome = B.df[B.df["id_jogador"] == campeoes[0]]["nome_jogador"].iloc[0]
+
+    at = abrir()
+    at.sidebar.radio[0].set_value(2).run()            # a edição escolhida não importa: o troféu é da carreira
+    if nome in at.sidebar.selectbox[-1].options:
+        at.sidebar.selectbox[-1].set_value(nome).run()
+        assert any("nl-trofeu" in m.value and "Campeão" in m.value for m in at.markdown)
+    at.sidebar.radio[0].set_value(1).run()
+    at.sidebar.selectbox[-1].set_value(nome).run()
+    assert not at.exception
+    assert any("nl-trofeu" in m.value and "Campeão" in m.value for m in at.markdown)
+
+
+def test_jogador_sem_trofeu_nao_ganha_faixa_vazia():
+    from norlam import Base
+    B = Base("todas")
+    com_trofeu = set(B.todos_os_trofeus())
+    sem = [n for n in B.df["nome_jogador"].unique() if B.id_do_jogador(n) not in com_trofeu]
+    if not sem:
+        pytest.skip("todo mundo tem troféu nos dados")
+    at = abrir()
+    at.sidebar.radio[0].set_value("todas").run()
+    if sem[0] not in at.sidebar.selectbox[-1].options:
+        pytest.skip("jogador sem troféu fora da lista")
+    at.sidebar.selectbox[-1].set_value(sem[0]).run()
+    assert not any("class='trofeus'" in m.value for m in at.markdown)
+
+
+def test_hall_da_fama_so_o_admin_edita():
+    at = abrir()
+    at.switch_page("paginas/pg_hall_da_fama.py").run()
+    assert not at.exception
+    assert not any("Definir o Hall da Fama" in e.label for e in at.expander)
+
+    entrar_como_admin(at)
+    assert not at.exception
+    assert any("Definir o Hall da Fama" in e.label for e in at.expander)
+
+
+def test_hall_da_fama_ignora_a_edicao_da_barra_lateral():
+    at = abrir()
+    at.switch_page("paginas/pg_hall_da_fama.py").run()
+    antes = [m.value for m in at.markdown if "Hall da Fama" in m.value or "Campeão" in m.value]
+    at.sidebar.radio[0].set_value(1).run()
+    depois = [m.value for m in at.markdown if "Hall da Fama" in m.value or "Campeão" in m.value]
+    assert not at.exception and antes == depois
+
+
+def test_selecao_da_rodada_tem_botao_para_baixar_a_imagem():
+    at = abrir()
+    at.sidebar.radio[0].set_value(1).run()
+    at.switch_page("paginas/pg_rankings.py").run()
+    assert not at.exception
+    assert len(at.get("download_button")) == 1                 # imagem da seleção da rodada
+
+    at.radio(key="selecoes_tipo").set_value("Da edição").run()
+    assert not at.exception
+    # sem seleção da edição salva não há imagem para baixar
+    assert len(at.get("download_button")) == 0

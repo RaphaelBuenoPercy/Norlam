@@ -26,6 +26,7 @@ norlam/             dados e cálculos (não usa Streamlit)
   confrontos.py       confronto direto entre dois times (jogos, campanha, números coletivos)
   campeonato.py       uma edição como campeonato: tabela e resultados dos grupos, chaveamento, campeão
   fotos.py            fotos guardadas dos jogadores (fotos/<id_jogador>.png)
+  trofeus.py          troféus por jogador (campeão, craque, artilheiro...), Hall da Fama e quadro de prêmios
   armazenamento.py    onde o admin grava seleção e fotos: disco local ou branch `dados` do GitHub
   textos.py           nome_bonito, cor_nota
 ui/                 interface (uma aba por arquivo; cada uma vira uma página)
@@ -39,6 +40,10 @@ ui/                 interface (uma aba por arquivo; cada uma vira uma página)
   secao_selecoes.py   seção "Seleções" (usada na aba Rankings)
   admin.py            modo admin (senha): seleção da edição e fotos guardadas dos jogadores
   aba_campeonato.py   grupos (tabela + resultados) e chaveamento do mata-mata
+  aba_hall.py         Hall da Fama (2 por edição), campeões e prêmios de cada edição
+  selecao_imagem.py   desenha o PNG de uma seleção (jogadores em campo); Pillow, sem Streamlit
+  secao_selecoes.py   seção "Seleções" (Rankings): cartões e imagem para baixar
+  trofeus_texto.py    texto dos troféus ("Campeão 1ª", "Campeão ×2") usado no perfil e no cartão
   aba_cartao.py       sub-aba Jogador > Cartão (foto opcional, baixar PNG)
   cartao_imagem.py    desenha o PNG do cartão e prepara a foto enviada (Pillow, sem Streamlit)
 tests/teste_fumaca.py   roda o app inteiro (sem Streamlit instalado) em ~200 seleções
@@ -109,18 +114,37 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 
 - **Seleção da rodada**: automática (1 goleiro + os 6 jogadores de linha de maior nota na rodada).
   A rodada 5 reúne o 3º lugar e a final.
-- **Seleção da edição**: escolhida por votação; o admin define em Rankings → Seleções → "Da edição".
-  Fica salva em `selecoes/selecao_ed<N>.json`, guardando o `id_jogador` de cada escolhido (veja *Armazenamento*).
+- **Seleção da edição**: **11 jogadores** (1 goleiro + 10 de linha), escolhida por votação; o admin define em
+  Rankings → Seleções → "Da edição". Fica salva em `selecoes/selecao_ed<N>.json`, guardando o `id_jogador` de cada
+  escolhido (veja *Armazenamento*). Pode ficar com menos de 11 enquanto a votação não termina.
+- **Imagem das seleções** (PNG 1080x1350, para baixar): campo com os jogadores nas posições (ataque, meio,
+  defesa com os alas nas pontas, goleiro), foto guardada ou iniciais, nota e, na rodada, a ⭐ do craque.
+  Linhas com mais de 5 jogadores se dividem em duas.
 - **Admin**: senha em `ADMIN_SENHA` no `.streamlit/secrets.toml` (`ADMIN_SENHA = "..."`) ou na variável de
   ambiente `NORLAM_ADMIN_SENHA`; o campo fica na barra lateral ("🔐 Admin"). Sem senha configurada,
   ninguém edita. A tabela "Qualidade dos dados" e os detalhes técnicos do cartão só aparecem para o admin.
 - **Confronto entre times**: aba Times (jogos entre os dois, campanha e barras de participação) e
   gráfico de participação por jogo na aba Partidas.
 
-## Armazenamento (seleção e fotos)
+## Troféus e Hall da Fama
+
+Tudo é guardado e consultado pelo `id_jogador`. O perfil e o cartão mostram os troféus da **carreira inteira**
+(todas as edições), qualquer que seja a edição escolhida na barra lateral; troféu repetido vira "Campeão ×2".
+
+- **Calculados dos números, só em edição encerrada (final jogada)**: Campeão (quem jogou pelo time campeão),
+  Craque (maior nota média entre jogadores de linha, mínimo de 3 jogos), Melhor goleiro (idem, entre goleiros),
+  Artilheiro e Garçom (empate divide o prêmio).
+- **Definidos pelo admin**: Seleção da edição e **Hall da Fama** (página própria; **só 2 por edição**, o limite é
+  validado em `salvar_hall_da_fama`). O editor mostra o craque e o artilheiro como sugestão.
+  Fica em `hall/hall_ed<N>.json` (ids).
+- A página Hall da Fama usa sempre a base de todas as edições e mostra também o quadro de prêmios.
+- No cartão cabem os troféus em uma fileira; o que não couber vira "+N". Ordem: Hall da Fama, Campeão, Craque,
+  Artilheiro, Melhor goleiro, Garçom, Seleção da edição (`TROFEUS` em `norlam/constantes.py`).
+
+## Armazenamento (seleção, hall e fotos)
 
 `norlam/armazenamento.py` decide onde ficam os arquivos que o admin grava pelo app (nomes lógicos
-`selecoes/selecao_ed<N>.json` e `fotos/<id>.png`):
+`selecoes/selecao_ed<N>.json`, `hall/hall_ed<N>.json` e `fotos/<id>.png`):
 
 - **Disco local** (padrão, bom para rodar no computador): a seleção na pasta do csv da edição e as fotos em
   `fotos/`, ao lado de `csvs`. No Streamlit Cloud o disco é apagado quando o app reinicia.

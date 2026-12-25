@@ -5,6 +5,8 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from .config import CORES_CHIP, COR_NOTA, COR_PLOT, MENOR_MELHOR, PCT_CARTAO
+from .dados import trofeus_do_jogador
+from .trofeus_texto import agrupar_trofeus, rotulo_trofeu
 
 
 def html(txt):
@@ -62,6 +64,15 @@ def rotulo_jogador(B, jogador):
     return f"🧤 {jogador}" if B.eh_goleiro(jogador) else jogador
 
 
+def trofeus_html(trofeus):
+    chips = ""
+    for titulo, emoji, edicoes in agrupar_trofeus(trofeus):
+        detalhe = ", ".join(f"{e}ª" for e in edicoes)
+        chips += (f"<span class='nl-trofeu' title='{titulo}: {detalhe} edição'>{emoji} "
+                  f"{rotulo_trofeu(titulo, edicoes)}</span>")
+    return f"<div class='trofeus'>{chips}</div>" if chips else ""
+
+
 def hero(B, jogador, mini=False):
     nota = B.nota_media(jogador)
     cor = COR_NOTA[B.cor_nota(nota)]
@@ -73,6 +84,7 @@ def hero(B, jogador, mini=False):
     cons = B.consistencia(jogador)
     chip_cons = (f"<span class='nl-chip' title='Desvio padrão das notas por jogo (menor = mais regular)'>"
                  f"Consistência ±{cons:.2f}</span>" if pd.notna(cons) else "")
+    trofeus = trofeus_html(trofeus_do_jogador(B, jogador))
 
     html(f"""
     <div class='{classe}'>
@@ -82,6 +94,7 @@ def hero(B, jogador, mini=False):
           <span class='nl-chip'>{posicao_do(B, jogador)}</span>
           <span class='nl-chip'>{n_jogos} jogos</span>{chip_cons}</div>
         <div class='selo'>{selo}</div>
+        {trofeus}
       </div>
       <div class='nl-nota'>
         <div class='valor' style='color:{cor}'>{nota:.2f}</div>

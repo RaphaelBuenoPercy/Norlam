@@ -48,6 +48,7 @@ PAGINAS = [
     st.Page("paginas/pg_partidas.py", title="Partidas", icon="📋", url_path="partidas"),
     st.Page("paginas/pg_rankings.py", title="Rankings", icon="🏆", url_path="rankings"),
     st.Page("paginas/pg_recordes.py", title="Recordes", icon="🏅", url_path="recordes"),
+    st.Page("paginas/pg_hall_da_fama.py", title="Hall da Fama", icon="🏛️", url_path="hall-da-fama"),
     st.Page("paginas/pg_graficos_xy.py", title="Gráficos XY", icon="📈", url_path="graficos-xy"),
 ]
 

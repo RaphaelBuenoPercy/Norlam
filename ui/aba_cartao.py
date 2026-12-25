@@ -11,6 +11,7 @@ from norlam import constantes, perfil
 from . import cartao_imagem
 from .admin import eh_admin
 from .cartao_imagem import descricao_fonte, enquadrar_foto, gerar_cartao, normalizar_foto
+from .dados import trofeus_do_jogador
 
 # arquivos que definem como o cartão sai: se mudarem (deploy novo), o cache do cartão é refeito
 ARQUIVOS_DO_CARTAO = [Path(m.__file__) for m in (cartao_imagem, perfil, constantes)]
@@ -21,11 +22,11 @@ def _modificados():
 
 
 @st.cache_data(show_spinner=False)
-def _png(escopo, jogador, foto, versao_do_codigo, _B):
-    # "escopo" só existe para o cache não misturar as edições (a foto entra na chave pelos bytes);
-    # "versao_do_codigo" faz o cache valer só para o código atual: o Streamlit não enxerga mudanças
-    # em outros arquivos (cartao_imagem.py, perfil.py) e serviria a imagem antiga.
-    return gerar_cartao(_B.dados_cartao(jogador), foto)
+def _png(escopo, jogador, foto, trofeus, versao_do_codigo, _B):
+    # "escopo" só existe para o cache não misturar as edições (a foto e os troféus entram na chave pelo
+    # conteúdo); "versao_do_codigo" faz o cache valer só para o código atual: o Streamlit não enxerga
+    # mudanças em outros arquivos (cartao_imagem.py, perfil.py) e serviria a imagem antiga.
+    return gerar_cartao({**_B.dados_cartao(jogador), "trofeus": [dict(t) for t in trofeus]}, foto)
 
 
 def _nome_arquivo(jogador):
@@ -62,7 +63,8 @@ def aba_cartao(B, jogador):
         zoom = c3.slider("Zoom", 1.0, 3.0, 1.0, 0.1, key=f"cartao_zoom_{jogador}")
         foto = enquadrar_foto(origem, horizontal, vertical, zoom)
 
-    png = _png(B.ESCOPO, jogador, foto, _modificados(), B)
+    png = _png(B.ESCOPO, jogador, foto, tuple(tuple(sorted(t.items())) for t in trofeus_do_jogador(B, jogador)),
+               _modificados(), B)
 
     esquerda, direita = st.columns([1, 1])
     with esquerda:

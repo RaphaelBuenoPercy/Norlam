@@ -15,6 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 
 from .config import CORES_CHIP, COR_NOTA
+from .trofeus_texto import agrupar_trofeus, rotulo_trofeu
 
 LARGURA, ALTURA = 1080, 1350          # 4:5, bom para WhatsApp e Instagram
 TAMANHO_FOTO = 512                    # lado da foto guardada (quadrada)
@@ -236,6 +237,33 @@ def _barra(d, x, y, largura, rotulo, valor, acento):
         d.rounded_rectangle([x, y + 24, x + max(16, largura * min(valor, 100) / 100), y + 40], radius=8, fill=acento)
 
 
+def _estrela_pequena(d, cx, cy, raio, cor):
+    pontos = []
+    for i in range(10):
+        r = raio if i % 2 == 0 else raio * 0.45
+        angulo = -math.pi / 2 + i * math.pi / 5
+        pontos.append((cx + r * math.cos(angulo), cy + r * math.sin(angulo)))
+    d.polygon(pontos, fill=cor)
+
+
+def _trofeus(d, trofeus, x, y, limite):
+    """Uma fileira de fichas douradas com os troféus (os que não couberem viram "+N")."""
+    fonte = _fonte(24, True)
+    rotulos = [rotulo_trofeu(titulo, edicoes) for titulo, _, edicoes in agrupar_trofeus(trofeus)]
+    for k, rotulo in enumerate(rotulos):
+        largura = d.textlength(rotulo, font=fonte) + 64
+        reserva = 90 if k < len(rotulos) - 1 else 0          # espaço para o "+N" se ainda faltar gente
+        if x + largura + reserva > limite:
+            texto = f"+{len(rotulos) - k}"
+            d.rounded_rectangle([x, y, x + 78, y + 44], radius=22, fill=(52, 46, 18), outline=COR_OURO, width=2)
+            d.text((x + 39, y + 22), texto, font=fonte, fill=COR_OURO, anchor="mm")
+            return
+        d.rounded_rectangle([x, y, x + largura, y + 44], radius=22, fill=(52, 46, 18), outline=COR_OURO, width=2)
+        _estrela_pequena(d, x + 28, y + 22, 11, COR_OURO)
+        d.text((x + 48, y + 22), rotulo, font=fonte, fill=(250, 232, 160), anchor="lm")
+        x += largura + 12
+
+
 def _numero(v):
     v = v or 0
     return f"{v:.0f}"
@@ -319,12 +347,16 @@ def gerar_cartao(dados, foto_png=None):
             d.text((tx + 95, ty + 124), f"#{t['posicao']} de {t['de']}", font=_fonte(24, True), fill=cor, anchor="mm")
 
     # barras de eficiência
-    by = top + 540
-    d.rounded_rectangle([margem, by - 40, LARGURA - margem, by + 205], radius=28, fill=PAINEL)
+    by = top + 530
+    d.rounded_rectangle([margem, by - 40, LARGURA - margem, by + 182], radius=28, fill=PAINEL)
     for k, (rotulo, chave) in enumerate(BARRAS[goleiro]):
-        _barra(d, margem + 40, by + 16 + k * 70, LARGURA - 2 * margem - 80, rotulo, dados["pct"].get(chave), acento)
+        _barra(d, margem + 40, by + 6 + k * 62, LARGURA - 2 * margem - 80, rotulo, dados["pct"].get(chave), acento)
 
-    d.text((LARGURA / 2, ALTURA - 40), f"NorlamScore · {date.today().strftime('%d/%m/%Y')}",
+    # troféus (só aparece se o jogador tem algum)
+    if dados.get("trofeus"):
+        _trofeus(d, dados["trofeus"], margem, by + 200, LARGURA - margem)
+
+    d.text((LARGURA / 2, ALTURA - 26), f"NorlamScore · {date.today().strftime('%d/%m/%Y')}",
            font=_fonte(26), fill=TEXTO_SUAVE, anchor="mm")
 
     saida = io.BytesIO()

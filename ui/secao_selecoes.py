@@ -1,11 +1,50 @@
 """Seleções: da rodada (automática, pelas notas) e da edição (votação; o admin define)."""
 
+from pathlib import Path
+
 import streamlit as st
 
+from norlam.constantes import TAMANHO_SELECAO_EDICAO_LINHA
+
+from . import cartao_imagem, selecao_imagem
 from .admin import eh_admin
 from .componentes import chip_time, grid_cards, html
 
 TIPOS = ["Da rodada", "Da edição"]
+
+# arquivos que definem como a imagem sai: se mudarem (deploy novo), o cache das imagens é refeito
+ARQUIVOS_DA_IMAGEM = [Path(m.__file__) for m in (cartao_imagem, selecao_imagem)]
+
+
+def _modificados():
+    return tuple(a.stat().st_mtime_ns for a in ARQUIVOS_DA_IMAGEM if a.exists())
+
+
+@st.cache_data(show_spinner=False)
+def _png_selecao(titulo, subtitulo, jogadores, legenda, versao_do_codigo):
+    # "versao_do_codigo" faz o cache valer só para o código atual (veja aba_cartao.py)
+    return selecao_imagem.gerar_selecao(titulo, subtitulo, jogadores, legenda)
+
+
+def _foto(B, nome):
+    try:
+        return B.foto_do_jogador(nome)
+    except OSError:      # sem conexão com o GitHub: a imagem sai com as iniciais
+        return None
+
+
+def _imagem(B, sel, titulo, subtitulo, arquivo, chave, estrela=False, legenda=""):
+    """Imagem da seleção (campo com os jogadores nas posições) e botão para baixar."""
+    melhor = sel["nota"].max() if estrela else None
+    jogadores = [{"nome": r["nome_jogador"], "time": r["time"], "posicao": r["posicao"], "grupo": r["grupo"],
+                  "nota": float(r["nota"]), "cor_nota": B.cor_nota(r["nota"]), "foto": _foto(B, r["nome_jogador"]),
+                  "estrela": melhor is not None and r["nota"] == melhor}
+                 for r in sel.to_dict("records")]
+    png = _png_selecao(titulo, subtitulo, jogadores, legenda, _modificados())
+
+    st.markdown("##### 🖼️ Imagem para compartilhar")
+    st.image(png, width=420)
+    st.download_button("⬇️ Baixar imagem da seleção", png, file_name=arquivo, mime="image/png", key=chave)
 
 
 def _cartoes(sel, rotulo_nota, destacar_melhor=False):
@@ -42,10 +81,12 @@ def _selecao_rodada(B):
     _cartoes(sel, "Nota", destacar_melhor=True)
     st.caption(f"{int(escolhida['jogos'])} jogo(s) na rodada. O goleiro e os 6 jogadores de linha com a "
                "maior nota; a ⭐ é o craque da rodada.")
+    _imagem(B, sel, "SELEÇÃO DA RODADA", escolhida["rotulo"], f"selecao_rodada_{int(escolhida['edicao'])}ed_"
+            f"{int(escolhida['rodada'])}.png", "selecao_baixar_rodada", estrela=True, legenda="craque da rodada")
 
 
 def _editor(B, edicao):
-    """Só para o admin: escolher os 7 da seleção (id_jogador é o que fica salvo)."""
+    """Só para o admin: escolher os 11 da seleção (id_jogador é o que fica salvo)."""
     jogadores = B.jogadores_da_edicao(edicao)
     nomes = dict(zip(jogadores["id_jogador"], jogadores["nome_jogador"]))
     goleiros = list(jogadores.loc[jogadores["grupo"] == "goleiro", "id_jogador"])
@@ -59,9 +100,9 @@ def _editor(B, edicao):
         goleiro = st.selectbox("Goleiro da seleção", opcoes_gol, index=opcoes_gol.index(gol_atual),
                                format_func=lambda i: "— nenhum —" if i is None else nomes[i],
                                key=f"selecao_goleiro_{edicao}")
-        escolhidos = st.multiselect("Jogadores de linha (até 6)", linha,
+        escolhidos = st.multiselect(f"Jogadores de linha (até {TAMANHO_SELECAO_EDICAO_LINHA})", linha,
                                     default=[i for i in salvo["linha"] if i in linha],
-                                    format_func=lambda i: nomes[i], max_selections=6,
+                                    format_func=lambda i: nomes[i], max_selections=TAMANHO_SELECAO_EDICAO_LINHA,
                                     key=f"selecao_linha_{edicao}")
 
         if st.button("Salvar seleção", key=f"selecao_salvar_{edicao}"):
@@ -95,6 +136,8 @@ def _selecao_edicao(B):
     atualizado = (B.ler_selecao_edicao(edicao) or {}).get("atualizado_em")
     st.caption("Escolhida por votação" + (f" · atualizada em {atualizado}" if atualizado else "")
                + f". Os números são da {edicao}ª edição.")
+    _imagem(B, sel, f"SELEÇÃO DA {edicao}ª EDIÇÃO", "Escolhida por votação",
+            f"selecao_{edicao}a_edicao.png", "selecao_baixar_edicao")
 
 
 def secao_selecoes(B):

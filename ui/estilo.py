@@ -11,6 +11,19 @@ CSS = """
 .nl-hero .nome { font-size:2rem; font-weight:800; line-height:1.1; }
 .nl-hero .meta { margin-top:.5rem; }
 .nl-hero .selo { margin-top:.55rem; font-size:1.05rem; }
+.nl-hero .trofeus { margin-top:.5rem; display:flex; flex-wrap:wrap; gap:.35rem; }
+.nl-trofeu { display:inline-block; padding:.1rem .6rem; border-radius:999px; font-size:.78rem; font-weight:700;
+  color:#f1c40f; background:rgba(241,196,15,.12); border:1px solid rgba(241,196,15,.55); white-space:nowrap; }
+.nl-hall { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:.8rem; margin:.3rem 0 1.2rem; }
+.nl-hall-card { display:flex; gap:.9rem; align-items:center; padding:.8rem 1rem; border-radius:16px;
+  background:linear-gradient(135deg, rgba(241,196,15,.16), rgba(128,128,128,.06));
+  border:1px solid rgba(241,196,15,.45); }
+.nl-hall-card .foto { width:84px; height:84px; border-radius:50%; object-fit:cover; flex:none;
+  border:3px solid #f1c40f; }
+.nl-hall-card .iniciais { width:84px; height:84px; border-radius:50%; flex:none; display:flex; align-items:center;
+  justify-content:center; font-size:1.9rem; font-weight:800; border:3px solid #f1c40f; }
+.nl-hall-card .nome { font-size:1.2rem; font-weight:800; line-height:1.15; }
+.nl-hall-card .sub { font-size:.8rem; opacity:.75; margin-top:.2rem; }
 .nl-hero-mini { padding:.9rem 1.1rem; }
 .nl-hero-mini .nome { font-size:1.4rem; }
 .nl-nota { margin-left:auto; text-align:center; min-width:110px; }
