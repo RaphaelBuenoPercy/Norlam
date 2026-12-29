@@ -8,6 +8,7 @@ uma tem endereço próprio (/jogador, /times, /campeonato...). A barra lateral e
 import streamlit as st
 
 from norlam import edicoes_disponiveis
+from ui.admin import eh_admin
 from ui.estilo import CSS
 from ui.sidebar import barra_lateral
 
@@ -49,7 +50,11 @@ PAGINAS = [
     st.Page("paginas/pg_rankings.py", title="Rankings", icon="🏆", url_path="rankings"),
     st.Page("paginas/pg_recordes.py", title="Recordes", icon="🏅", url_path="recordes"),
     st.Page("paginas/pg_hall_da_fama.py", title="Hall da Fama", icon="🏛️", url_path="hall-da-fama"),
+    st.Page("paginas/pg_nota.py", title="Nota", icon="🔍", url_path="nota"),
     st.Page("paginas/pg_graficos_xy.py", title="Gráficos XY", icon="📈", url_path="graficos-xy"),
 ]
+
+if eh_admin():   # a página de fotos só existe para o admin
+    PAGINAS.append(st.Page("paginas/pg_fotos.py", title="Fotos", icon="📸", url_path="fotos"))
 
 st.navigation(PAGINAS, position="top").run()

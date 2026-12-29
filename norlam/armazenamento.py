@@ -55,9 +55,16 @@ class ArmazenamentoLocal:
             return None if pasta is None else pasta / nome
         raise ValueError(f"Arquivo desconhecido: {chave!r}")
 
-    def ler(self, chave):
+    def ler(self, chave, ttl=None):
         caminho = self._caminho(chave)
         return caminho.read_bytes() if caminho is not None and caminho.is_file() else None
+
+    def listar(self, prefixo, ttl=None):
+        """Nomes dos arquivos de uma pasta lógica ("fotos")."""
+        if prefixo != "fotos":
+            return set()
+        pasta = pasta_fotos()
+        return {p.name for p in pasta.iterdir() if p.is_file()} if pasta.is_dir() else set()
 
     def escrever(self, chave, dados, mensagem=""):
         caminho = self._caminho(chave)
@@ -172,13 +179,39 @@ class ArmazenamentoGitHub:
 
     # ---------- interface comum ----------
 
-    def ler(self, chave):
+    def _em_cache(self, chave, ttl):
         guardado = self._cache.get(chave)
-        if guardado and time.monotonic() - guardado[0] < self.ttl:
+        if guardado and time.monotonic() - guardado[0] < (self.ttl if ttl is None else ttl):
+            return guardado
+        return None
+
+    def ler(self, chave, ttl=None):
+        """Bytes do arquivo (ou None). `ttl`: quantos segundos valem a cópia em memória (padrão: self.ttl)."""
+        guardado = self._em_cache(chave, ttl)
+        if guardado:
             return guardado[1]
         dados, _ = self._ler_remoto(chave)
         self._cache[chave] = (time.monotonic(), dados)
         return dados
+
+    def listar(self, prefixo, ttl=None):
+        """Nomes dos arquivos de uma pasta da branch de dados (uma chamada só, em vez de uma por arquivo)."""
+        chave = ("listar", prefixo)
+        guardado = self._em_cache(chave, ttl)
+        if guardado:
+            return guardado[1]
+        status, resposta = self._api("GET", f"{self._caminho_conteudo(prefixo)}?ref={urllib.parse.quote(self.branch)}")
+        if status == 404:
+            nomes = set()
+        elif status == 200 and isinstance(resposta, list):
+            nomes = {item["name"] for item in resposta if item.get("type") == "file"}
+        else:
+            raise self._erro(status, resposta)
+        self._cache[chave] = (time.monotonic(), nomes)
+        return nomes
+
+    def _esquecer_pasta(self, chave):
+        self._cache.pop(("listar", chave.rpartition("/")[0]), None)
 
     def escrever(self, chave, dados, mensagem=""):
         self._garantir_branch()
@@ -191,6 +224,7 @@ class ArmazenamentoGitHub:
             status, resposta = self._api("PUT", self._caminho_conteudo(chave), corpo)
             if status in (200, 201):
                 self._cache[chave] = (time.monotonic(), dados)
+                self._esquecer_pasta(chave)
                 return
             if status in (409, 422) and tentativa == 0:    # alguém gravou no meio: lê o sha de novo
                 continue
@@ -206,6 +240,7 @@ class ArmazenamentoGitHub:
         if status != 200:
             raise self._erro(status, resposta)
         self._cache[chave] = (time.monotonic(), None)
+        self._esquecer_pasta(chave)
         return True
 
     def limpar_cache(self):

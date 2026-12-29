@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from . import links
-from .componentes import barras_confronto, chip_time, html, tabela_vs
+from .componentes import avatar_html, barras_confronto, chip_time, html, tabela_vs
 from .config import COR_NOTA
 
 
@@ -56,7 +56,7 @@ def aba_partidas(B):
         <div class='meta'><span class='nl-chip'>{r['fase']}</span>
           <span class='nl-chip'>{r['etapa']}</span>
           <span class='nl-chip'>{r['edicao']}ª edição · jogo {r['jogo_num']}</span></div>
-        <div class='selo'>⭐ MVP: <b>{mvp['nome']}</b> {chip_time(mvp['time'])}</div>
+        <div class='selo'>⭐ MVP: {avatar_html(B, mvp['nome'], 30)} <b>{mvp['nome']}</b> {chip_time(mvp['time'])}</div>
       </div>
       <div class='nl-nota'>
         <div class='valor' style='color:{cor}'>{mvp['nota']:.2f}</div>

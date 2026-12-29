@@ -3,7 +3,7 @@ Teste de fumaça do app: roda o app inteiro com um Streamlit/Plotly de mentira e
 seleções (edições, jogadores, comparações, times, partidas, rankings e gráfico XY) e confere
 que nada quebra e que nenhum "nan"/"None" vaza para a tela.
 
-Como usar (na pasta do app, com os csv ao lado):  python tests/teste_fumaca.py
+Como usar (na pasta do app, com os csv ao lado):  python tests/teste_fumaca.py  (ou em partes: ... 1/4)
 Não precisa de Streamlit nem Plotly instalados.
 """
 
@@ -90,6 +90,9 @@ class FakeSt(Dummy):
     def file_uploader(self, rotulo, *a, **k):
         self._registrar("file_uploader", rotulo, *a, **k)
         dados = self.escolhas.get(rotulo)   # nos cenários, os bytes da "foto enviada"
+        if k.get("accept_multiple_files"):
+            return [] if dados is None else [SimpleNamespace(getvalue=lambda: dados, name=nome) for nome in
+                                              self.escolhas.get(rotulo + "|nomes", ["Gigio.jpg"])]
         return None if dados is None else SimpleNamespace(getvalue=lambda: dados)
     def slider(self, rotulo, min_value=0, max_value=100, value=0, *a, **k):
         self._registrar("slider", rotulo, min_value, max_value, value, **k)
@@ -236,6 +239,13 @@ def cenarios():
         lista.append((f"{escopo}|hall", base))
         lista.append((f"{escopo}|hall admin", {**base, "Senha de admin": "senha-de-teste"}))
 
+        # página Nota e a área de fotos do admin (uma foto e várias de uma vez)
+        lista.append((f"{escopo}|nota", base))
+        lista.append((f"{escopo}|fotos admin", {**base, "Senha de admin": "senha-de-teste"}))
+        lista.append((f"{escopo}|fotos admin com envio", {**base, "Senha de admin": "senha-de-teste",
+                      "Nova foto": foto.getvalue(), "Fotos": foto.getvalue(),
+                      "Fotos|nomes": ["Gigio.jpg", "Ninguém.png", "gui_simoes.png"]}))
+
         lista.append((f"{escopo}|recorde sem resultado", {**base, "Seção": secoes[0], "Estatística do recorde": "gols",
                       "Posições (vazio = todas)": ["GOL"], "Fase dos jogos": "Mata-Mata"}))
     return lista
@@ -243,6 +253,10 @@ def cenarios():
 
 if __name__ == "__main__":
     lista = cenarios()
+    # python tests/teste_fumaca.py 2/4  roda só a 2ª de 4 partes (útil quando o teste inteiro demora)
+    if len(sys.argv) > 1:
+        parte, total = (int(x) for x in sys.argv[1].split("/"))
+        lista = lista[parte - 1::total]
     falhas = 0
     for nome, escolhas in lista:
         _, erro, suspeitos = rodar(escolhas)

@@ -23,8 +23,10 @@ notas, rankings, recordes e cartões de jogador para compartilhar.
 | 📋 **Partidas** | Resumo do jogo: placar, MVP, números coletivos, gráfico de participação e box score |
 | 🏆 **Rankings** | Destaques, **seleção da rodada** (automática, 7 jogadores) e **seleção da edição** (por votação, 11 jogadores), com **imagem para baixar**, e ranking por estatística |
 | 🏅 **Recordes** | Em um jogo, em uma edição e de todos os tempos (com mínimo de tentativas nas porcentagens), mais as curiosidades (*frivolities*) |
+| 🔍 **Nota** | Como a nota funciona: pesos, referência congelada, distribuição e **auditoria** (a nota acompanha o resultado?) |
 | 🏛️ **Hall da Fama** | Os 2 jogadores de cada edição, os campeões e os prêmios (craque, artilheiro, garçom, melhor goleiro) |
 | 📈 **Gráficos XY** | Dispersão entre duas estatísticas, com mínimo de tentativas separado para cada eixo |
+| 📸 **Fotos** *(só admin)* | Cadastrar a foto de qualquer jogador, uma a uma ou várias de uma vez |
 
 Dá para ver uma edição por vez ou **todas as edições juntas**.
 
@@ -34,6 +36,7 @@ No celular as tabelas rolam para o lado e os filtros menos usados ficam recolhid
 
 ## 🧮 Como a nota funciona
 
+- Em cada jogo, a seção **Por que essa nota?** mostra quanto cada pedaço da fórmula pôs no score.
 - A nota vai de um **score** por jogo (pesos diferentes para jogador de linha e goleiro) para uma escala de 3 a 10.
 - A conversão usa uma **calibração congelada por edição** (`norlam/calibracao.json`): a nota de um jogo só depende
   dos dados dele. Lançar, corrigir ou apagar outro jogo nunca muda a nota. Jogador de linha e goleiro têm calibrações separadas.
@@ -121,6 +124,9 @@ Sem `GITHUB_REPO` e `GITHUB_TOKEN`, o app usa o disco local (bom para rodar no s
 Quem tem a senha (`ADMIN_SENHA` em `.streamlit/secrets.toml` ou a variável `NORLAM_ADMIN_SENHA`) define a **seleção da
 edição** (escolhida por votação) e guarda a **foto de cada jogador** para o cartão. Sem senha configurada, ninguém edita.
 A tabela "Qualidade dos dados" (erros de lançamento) e os detalhes técnicos do cartão também só aparecem para o admin.
+
+**Fotos:** o admin guarda a foto de qualquer jogador na página 📸 Fotos, sem fluxo de aprovação (as permissões são
+combinadas com os jogadores fora do site). A foto aparece no perfil, no cartão, nas seleções, nos rankings e no Hall da Fama.
 
 ## 👨‍💻 Autor
 

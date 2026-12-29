@@ -11,6 +11,7 @@ import os
 import pandas as pd
 
 from .acesso import AcessoMixin
+from .auditoria import AuditoriaMixin
 from .calibracao import Calibracoes
 from .constantes import (COLUNAS_COLETIVO, FASES_MATA, INDICES_RADAR,
                          PARTICIPACOES, PORCENTAGENS, STATS_RECORDE)
@@ -38,7 +39,7 @@ from .trofeus import TrofeusMixin
 class Base(AcessoMixin, NotasMixin, RankingsMixin, EstatisticasMixin, PerfilMixin,
            SplitsMixin, TimesMixin, PartidasMixin, RecordesMixin, FrivolitiesMixin,
            FrivolitiesAtuacoesMixin, FrivolitiesCarreiraMixin, SelecoesMixin, ConfrontosMixin, CampeonatoMixin,
-           FotosMixin, TrofeusMixin, TextosMixin):
+           FotosMixin, TrofeusMixin, AuditoriaMixin, TextosMixin):
     """Dados de um escopo: um número de edição (1, 2...) ou "todas"."""
 
     # constantes acessíveis como B.PORCENTAGENS, B.INDICES_RADAR...

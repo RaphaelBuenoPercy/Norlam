@@ -56,6 +56,9 @@ class GitHubFalso:
         if metodo == "GET":
             branch = self.branches.get(consulta["ref"][0], {})
             if arquivo not in branch:
+                dentro = [c for c in branch if c.startswith(arquivo + "/")]          # pasta: lista os arquivos
+                if dentro:
+                    return 200, [{"name": c.split("/", 1)[1], "type": "file", "path": c} for c in dentro]
                 return 404, {"message": "Not Found"}
             conteudo, sha = branch[arquivo]
             return 200, {"content": base64.encodebytes(conteudo).decode(), "sha": sha}

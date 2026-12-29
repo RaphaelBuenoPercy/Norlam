@@ -61,7 +61,7 @@ def test_senha_errada_nao_entra():
 # ---------- páginas (cada uma com endereço próprio) ----------
 
 PAGINAS = ["jogador", "comparar", "times", "campeonato", "partidas", "rankings", "recordes", "hall_da_fama",
-           "graficos_xy"]
+           "nota", "graficos_xy"]
 
 
 @pytest.mark.parametrize("escopo", [1, 2, "todas"])
@@ -244,3 +244,75 @@ def test_selecao_da_rodada_tem_botao_para_baixar_a_imagem():
     assert not at.exception
     # sem seleção da edição salva não há imagem para baixar
     assert len(at.get("download_button")) == 0
+
+
+# ---------- confiança na nota e fotos ----------
+
+def tudo(at):
+    return " ".join(m.value for m in at.markdown)
+
+
+def test_jogo_a_jogo_explica_a_nota():
+    at = abrir()
+    at.sidebar.radio[0].set_value(1).run()
+    assert not at.exception
+    assert "Por que essa nota?" in tudo(at)
+    assert "A nota" in " ".join(c.value for c in at.caption) and "referência" in " ".join(c.value for c in at.caption)
+
+
+def test_pagina_nota_mostra_pesos_calibracao_e_auditoria():
+    at = abrir()
+    at.sidebar.radio[0].set_value(1).run()
+    at.switch_page("paginas/pg_nota.py").run()
+    assert not at.exception
+    texto = tudo(at)
+    assert "Como a nota funciona" in texto and "Pesos do score" in texto and "De onde vem a referência" in texto
+    assert "A nota acompanha o que acontece em campo?" in texto and "O melhor da partida é do time vencedor?" in texto
+    assert any("não desconta gol sofrido" in c.value for c in at.caption)
+
+
+def test_pagina_de_fotos_so_existe_para_o_admin():
+    at = abrir()
+    with pytest.raises(ValueError):
+        at.switch_page("paginas/pg_fotos.py")                       # visitante: a página nem está no menu
+
+    entrar_como_admin(at)
+    at.switch_page("paginas/pg_fotos.py").run()
+    assert not at.exception
+    assert "Fotos dos jogadores" in tudo(at)
+    assert [t.label for t in at.tabs] == ["Uma foto", "Várias de uma vez"]
+
+
+@pytest.fixture
+def csvs_temporarios(tmp_path, monkeypatch):
+    """O app lê uma cópia dos csv: as fotos gravadas no teste ficam na pasta temporária."""
+    import shutil
+    for e in (1, 2):
+        origem = RAIZ / "csvs" / str(e) / "dados.csv"
+        if origem.exists():
+            (tmp_path / "csvs" / str(e)).mkdir(parents=True)
+            shutil.copy(origem, tmp_path / "csvs" / str(e) / "dados.csv")
+    monkeypatch.setenv("NORLAM_CSVS", str(tmp_path / "csvs"))
+    return tmp_path
+
+
+def test_foto_guardada_aparece_no_perfil_e_sem_foto_vira_iniciais(csvs_temporarios):
+    import io
+    from PIL import Image
+    from norlam import Base
+    from ui.cartao_imagem import enquadrar_foto
+
+    saida = io.BytesIO()
+    Image.new("RGB", (400, 500), (90, 120, 170)).save(saida, "JPEG")
+    Base(1).salvar_foto_jogador("Gigio", enquadrar_foto(saida.getvalue()))
+
+    at = abrir()
+    at.sidebar.radio[0].set_value(1).run()
+    at.sidebar.selectbox[-1].set_value("Gigio").run()
+    assert not at.exception
+    assert any("<img class='nl-avatar'" in m.value for m in at.markdown)
+
+    outro = [n for n in at.sidebar.selectbox[-1].options if n != "Gigio"][0]
+    at.sidebar.selectbox[-1].set_value(outro).run()
+    hero = [m.value for m in at.markdown if "class='nl-hero'" in m.value][0]
+    assert "<img class='nl-avatar'" not in hero and "<span class='nl-avatar'" in hero

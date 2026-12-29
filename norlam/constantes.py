@@ -103,3 +103,29 @@ TROFEUS = {
     "garcom": ("Garçom", "🎯", 5),
     "selecao_edicao": ("Seleção da edição", "🎖️", 6),
 }
+
+
+# ---------------------------------------------------------
+# PESOS DO SCORE (nota.py usa estes números; a página "Nota" mostra a mesma tabela)
+# Mudou algum peso? Aumente VERSAO_FORMULA em calibracao.py e congele de novo.
+# ---------------------------------------------------------
+PESOS_LINHA = {
+    "gol": 10, "chute_no_alvo": 2, "conversao": 5,                       # ataque
+    "assistencia": 5.5, "pre_assistencia": 3, "chance_criada": 2.5,      # criação
+    "passe": 4, "posse_perdida": 0.9, "posse_ganha": 0.75,               # construção
+    "desarme": 2.5, "interceptacao": 3, "bloqueio": 2,                   # defesa
+    "drible": 5.5, "drible_sofrido": 2,                                  # drible
+    "penal_poucos_passes": 0.8, "penal_passe_ruim": 2,                   # penalizações
+}
+LIMITE_POUCOS_PASSES = 5       # menos passes que isso: score x PESOS_LINHA["penal_poucos_passes"]
+LIMITE_PASSE_RUIM = 0.6        # aproveitamento de passe abaixo disso: score - PESOS_LINHA["penal_passe_ruim"]
+
+PESOS_GOLEIRO = {"defesa": 2, "defesa_dificil": 6, "aproveitamento": 10, "aproveitamento_dificil": 6}
+
+# nomes dos pedaços do score (para mostrar "por que essa nota?")
+ROTULOS_SCORE = {
+    "linha": {"ataque": "Ataque", "criacao": "Criação", "construcao": "Construção (passes e posse)",
+              "defesa": "Defesa", "drible": "Drible", "penalizacao": "Penalização"},
+    "goleiro": {"defesas": "Defesas", "dificeis": "Defesas difíceis", "aproveitamento": "% de defesas",
+                "aproveitamento_dificil": "% de defesas difíceis"},
+}

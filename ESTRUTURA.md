@@ -25,7 +25,8 @@ norlam/             dados e cálculos (não usa Streamlit)
   selecoes.py         seleção da rodada (pelas notas) e da edição (votação, salva pelo admin)
   confrontos.py       confronto direto entre dois times (jogos, campanha, números coletivos)
   campeonato.py       uma edição como campeonato: tabela e resultados dos grupos, chaveamento, campeão
-  fotos.py            fotos guardadas dos jogadores (fotos/<id_jogador>.png)
+  fotos.py            fotos guardadas dos jogadores (fotos/<id_jogador>.png), quem tem foto e o casamento de arquivos com jogadores
+  auditoria.py        a nota acompanha o que acontece em campo? (medidas e veredictos em português)
   trofeus.py          troféus por jogador (campeão, craque, artilheiro...), Hall da Fama e quadro de prêmios
   armazenamento.py    onde o admin grava seleção e fotos: disco local ou branch `dados` do GitHub
   textos.py           nome_bonito, cor_nota
@@ -41,6 +42,8 @@ ui/                 interface (uma aba por arquivo; cada uma vira uma página)
   admin.py            modo admin (senha): seleção da edição e fotos guardadas dos jogadores
   aba_campeonato.py   grupos (tabela + resultados) e chaveamento do mata-mata
   aba_hall.py         Hall da Fama (2 por edição), campeões e prêmios de cada edição
+  aba_nota.py         página Nota: como a nota funciona, pesos, referência congelada e auditoria
+  aba_fotos.py        página Fotos (só admin): foto de qualquer jogador, uma a uma ou várias de uma vez
   selecao_imagem.py   desenha o PNG de uma seleção (jogadores em campo); Pillow, sem Streamlit
   secao_selecoes.py   seção "Seleções" (Rankings): cartões e imagem para baixar
   trofeus_texto.py    texto dos troféus ("Campeão 1ª", "Campeão ×2") usado no perfil e no cartão
@@ -126,6 +129,32 @@ Outra pasta `csvs`: variável de ambiente `NORLAM_CSVS`, ou uma pasta `csvs` ao 
 - **Confronto entre times**: aba Times (jogos entre os dois, campanha e barras de participação) e
   gráfico de participação por jogo na aba Partidas.
 
+## Confiança na nota
+
+- **Por que essa nota?** Em cada jogo (Jogador → Jogo a jogo) um gráfico mostra quanto cada pedaço da fórmula pôs no
+  score (ataque, criação, construção, defesa, drible e penalização; para goleiro, defesas e aproveitamentos), onde o
+  score ficou na referência congelada e quantos % dos jogos ele superou (`B.explicar_nota`).
+- **Página Nota**: explica a fórmula, mostra a tabela de pesos (vem de `PESOS_LINHA`/`PESOS_GOLEIRO` em
+  `norlam/constantes.py`, os mesmos números que a fórmula usa), de onde vem a referência de cada edição e a **auditoria**.
+- **Auditoria** (`norlam/auditoria.py`): só mede, não ajusta nada. Mede se o melhor da partida é do time vencedor, se a nota
+  média do time acompanha o saldo de gols, a nota por resultado (vitória/empate/derrota), se quem faz gol tem nota maior e
+  a relação entre gols sofridos e nota do goleiro. Cada medida vira um veredicto ✅ / 🟡 / ⚠️; com menos de 8 jogos a
+  página avisa que são indícios. Os limites dos veredictos estão em `_veredictos`.
+- Pesos da fórmula: mexeu em `PESOS_*`? Aumente `VERSAO_FORMULA` (`calibracao.py`) e congele de novo; o teste
+  `test_scores_rapidos_batem_com_a_formula_linha_a_linha` protege a fórmula.
+
+## Fotos dos jogadores
+
+- Guardadas por `id_jogador` em `fotos/<id>.png` (512 px, recorte quadrado), no armazenamento do app (veja
+  *Armazenamento*). Quem tem foto vem de **uma listagem só** (`ids_com_foto`): jogador sem foto não gera consulta.
+- Aparecem em: perfil (Jogador e Comparar), cartão PNG, imagens das seleções, rankings, MVP da partida e Hall da Fama.
+  Na página vai uma **miniatura** em JPEG (leve), nunca a foto inteira.
+- **Página Fotos (só admin)**: não existe no menu para o visitante. O admin não precisa de aprovação (as permissões são
+  combinadas com os jogadores fora do site). "Uma foto": escolhe o jogador, envia, ajusta o enquadramento e salva.
+  "Várias de uma vez": o nome do arquivo é o nome do jogador (sem ligar para acento e maiúscula); o app mostra quem foi
+  reconhecido antes de salvar.
+- O jogador comum continua podendo enviar uma foto só para o próprio cartão, sem guardá-la (Jogador → Cartão).
+
 ## Troféus e Hall da Fama
 
 Tudo é guardado e consultado pelo `id_jogador`. O perfil e o cartão mostram os troféus da **carreira inteira**
@@ -164,7 +193,7 @@ Tudo é guardado e consultado pelo `id_jogador`. O perfil e o cartão mostram os
   mostra qual). Ao terminar a edição: `python congelar_calibracao.py <edição>`. Depois de corrigir
   dados de uma edição já congelada: `python congelar_calibracao.py <edição> --sobrescrever`
   (as notas dela mudam, de propósito).
-- Mudou os pesos de `_scores_linha`/`_scores_goleiro`? Aumente `VERSAO_FORMULA` (`calibracao.py`) e
+- Mudou os pesos (`PESOS_*` em `constantes.py`) ou a forma de `_partes_linha`/`_partes_goleiro`? Aumente `VERSAO_FORMULA` (`calibracao.py`) e
   congele todas as edições de novo; até lá o app mostra notas provisórias.
 - Radar, selos e evolução comparam goleiros só com goleiros e linha só com linha; com menos de
   `MIN_JOGOS_SELO` jogos o selo é "Em avaliação".

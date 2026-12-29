@@ -76,6 +76,16 @@ def normalizar_foto(bytes_imagem):
     return saida.getvalue()
 
 
+def miniatura_jpeg(foto, lado):
+    """JPEG quadrado de `lado` px a partir da foto guardada: leve o bastante para ir dentro do HTML da página
+    (a foto guardada tem 512 px e centenas de KB)."""
+    imagem = Image.open(io.BytesIO(foto)).convert("RGB")
+    imagem = ImageOps.fit(imagem, (lado, lado), Image.LANCZOS)
+    saida = io.BytesIO()
+    imagem.save(saida, "JPEG", quality=85)
+    return saida.getvalue()
+
+
 def enquadrar_foto(foto, horizontal=50, vertical=50, zoom=1.0):
     """Recorta um quadrado da foto e devolve PNG (bytes) de TAMANHO_FOTO px.
     horizontal e vertical (0 a 100) dizem para onde o quadrado vai (50 = centro; 0 = esquerda/topo);

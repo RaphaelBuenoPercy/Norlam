@@ -11,6 +11,11 @@ CSS = """
 .nl-hero .nome { font-size:2rem; font-weight:800; line-height:1.1; }
 .nl-hero .meta { margin-top:.5rem; }
 .nl-hero .selo { margin-top:.55rem; font-size:1.05rem; }
+.nl-avatar { display:inline-flex; align-items:center; justify-content:center; flex:none; border-radius:50%;
+  object-fit:cover; border:2px solid rgba(255,255,255,.35); font-weight:800; vertical-align:middle; margin-right:.4rem; }
+.nl-hero > .nl-avatar { margin-right:0; border-width:3px; }
+.nl-rank .quem { display:inline-flex; align-items:center; gap:.2rem; }
+.nl-hall-card .nl-avatar { margin-right:0; border-width:3px; }
 .nl-hero .trofeus { margin-top:.5rem; display:flex; flex-wrap:wrap; gap:.35rem; }
 .nl-trofeu { display:inline-block; padding:.1rem .6rem; border-radius:999px; font-size:.78rem; font-weight:700;
   color:#f1c40f; background:rgba(241,196,15,.12); border:1px solid rgba(241,196,15,.55); white-space:nowrap; }

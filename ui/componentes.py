@@ -1,10 +1,14 @@
 """Peças visuais reutilizadas pelas abas (cartões, chips, tabelas lado a lado, gráficos)."""
 
+import base64
+import html as _html
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 from .config import CORES_CHIP, COR_NOTA, COR_PLOT, MENOR_MELHOR, PCT_CARTAO
+from .cartao_imagem import miniatura_jpeg
 from .dados import trofeus_do_jogador
 from .trofeus_texto import agrupar_trofeus, rotulo_trofeu
 
@@ -36,6 +40,34 @@ def chip_time(nome_time, rotulo=None):
     borda = "border-color:rgba(255,255,255,.7);" if _eh_escuro(fundo) else ""
     return (f"<span class='nl-chip' style='background:{fundo};color:{texto};{borda}'>"
             f"{rotulo or nome_time or '—'}</span>")
+
+
+@st.cache_data(show_spinner=False)
+def _uri_da_miniatura(foto, lado):
+    return "data:image/jpeg;base64," + base64.b64encode(miniatura_jpeg(foto, lado)).decode()
+
+
+def _foto_ou_none(B, nome):
+    try:
+        return B.foto_do_jogador(nome)
+    except OSError:      # sem conexão com o armazenamento: a página abre com as iniciais
+        return None
+
+
+def _iniciais(nome):
+    partes = [p for p in nome.replace("(GOL)", "").replace(".", " ").split() if p]
+    return "".join(p[0] for p in partes[:2]).upper() or "?"
+
+
+def avatar_html(B, nome, tamanho=48, borda=None):
+    """Foto redonda do jogador (miniatura da foto guardada) ou, sem foto, as iniciais na cor do time."""
+    estilo = f"width:{tamanho}px;height:{tamanho}px;" + (f"border-color:{borda};" if borda else "")
+    foto = _foto_ou_none(B, nome)
+    if foto:
+        return f"<img class='nl-avatar' style='{estilo}' src='{_uri_da_miniatura(foto, tamanho * 2)}' alt=''>"
+    fundo, texto = CORES_CHIP.get(time_do(B, nome), ("#555555", "#FFFFFF"))
+    return (f"<span class='nl-avatar' style='{estilo}font-size:{max(10, int(tamanho * 0.4))}px;"
+            f"background:{fundo};color:{texto}'>{_html.escape(_iniciais(nome))}</span>")
 
 
 def aviso_edicao_comecando(B):
@@ -88,6 +120,7 @@ def hero(B, jogador, mini=False):
 
     html(f"""
     <div class='{classe}'>
+      {avatar_html(B, jogador, 64 if mini else 104)}
       <div>
         <div class='nome'>{icone} {jogador}</div>
         <div class='meta'>{chips_times(B, jogador)}

@@ -1,6 +1,5 @@
 """Página Hall da Fama: os 2 jogadores de cada edição, os campeões e os prêmios de cada edição."""
 
-import base64
 import html as _html
 
 import streamlit as st
@@ -9,31 +8,12 @@ from norlam.constantes import TAMANHO_HALL_POR_EDICAO
 from norlam.trofeus import sem_sufixo_goleiro
 
 from .admin import eh_admin
-from .componentes import chip_time, html, tabela_nl
-from .config import CORES_CHIP
-
-
-def _foto(B, nome):
-    try:
-        return B.foto_do_jogador(nome)
-    except OSError:
-        return None
-
-
-def _iniciais(nome):
-    partes = [p for p in sem_sufixo_goleiro(nome).replace(".", " ").split() if p]
-    return "".join(p[0] for p in partes[:2]).upper() or "?"
+from .componentes import avatar_html, chip_time, html, tabela_nl
 
 
 def _cartao(B, jogador):
     nome = sem_sufixo_goleiro(jogador["nome_jogador"])
-    foto = _foto(B, jogador["nome_jogador"])
-    if foto:
-        imagem = f"<img class='foto' src='data:image/png;base64,{base64.b64encode(foto).decode()}' alt=''>"
-    else:
-        fundo, texto = CORES_CHIP.get(jogador["time"], ("#555555", "#FFFFFF"))
-        imagem = f"<div class='iniciais' style='background:{fundo};color:{texto}'>{_iniciais(nome)}</div>"
-    return (f"<div class='nl-hall-card'>{imagem}<div>"
+    return (f"<div class='nl-hall-card'>{avatar_html(B, jogador['nome_jogador'], 84, borda='#f1c40f')}<div>"
             f"<div class='nome'>🏛️ {_html.escape(nome)}</div>"
             f"<div>{chip_time(jogador['time'])}<span class='nl-chip'>{jogador['posicao']}</span></div>"
             f"<div class='sub'>nota média {jogador['nota']:.2f} · {int(jogador['gols'])} gols · "

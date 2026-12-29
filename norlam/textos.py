@@ -49,7 +49,6 @@ class TextosMixin:
             "pct_boas_chances": "% de Boas Chances Convertidas",
             "pct_dribles_sofridos": "% de Dribles Sofridos",
             "pct_posse": "% de Posse Ganha",
-            "pct_defesas": "% de Defesas",
             "nota": "Nota Média",
             "Ataque": "Ataque",
             "Criação": "Criação",

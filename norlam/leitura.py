@@ -168,8 +168,3 @@ def carregar_dados_validados(escopo):
         d["id_jogo"] = d["edicao"] * 100 + d["jogo_num"]
 
     return d, juntar_problemas(problemas)
-
-
-def carregar_dados(escopo):
-    """Só os dados (veja carregar_dados_validados para receber também os problemas)."""
-    return carregar_dados_validados(escopo)[0]

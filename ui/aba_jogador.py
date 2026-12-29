@@ -71,6 +71,31 @@ def cartao_jogo(B, coluna, linha):
     return {"rotulo": B.nome_bonito(coluna), "valor": int(linha[coluna]), "sub": "", "pct": pct}
 
 
+def _por_que_essa_nota(B, jogador, linha):
+    """Os pedaços do score do jogo e onde ele fica na calibração: a nota deixa de ser uma caixa-preta."""
+    e = B.explicar_nota(linha["id_jogo"], jogador)
+    if e is None:
+        return
+
+    st.markdown("##### 🔍 Por que essa nota?")
+    dados = pd.DataFrame(e["componentes"], columns=["parte", "pontos"])
+    dados["sinal"] = dados["pontos"].map(lambda v: "soma" if v >= 0 else "tira")
+    fig = px.bar(dados, x="pontos", y="parte", orientation="h", color="sinal", text="pontos",
+                 color_discrete_map={"soma": "#2ecc71", "tira": "#e74c3c"})
+    fig.update_traces(texttemplate="%{x:+.1f}", textposition="outside")
+    fig.update_yaxes(autorange="reversed", title=None)
+    fig.update_xaxes(title="pontos no score")
+    fig.update_layout(showlegend=False)
+    st.plotly_chart(estilo_grafico(fig, 90 + 46 * len(dados)))
+
+    grupo = "goleiros" if e["grupo"] == "goleiro" else "jogadores de linha"
+    referencia = (f"da referência congelada da {e['calibracao_edicao']}ª edição" if e["calibracao_edicao"]
+                  else "da edição (referência provisória: ainda não há calibração congelada)")
+    st.caption(f"Os pedaços somam o score do jogo: **{e['score']:.1f}**. A nota **{e['nota']:.2f}** é a posição desse "
+               f"score entre os {e['n_referencia']} jogos de {grupo} {referencia}: ele ficou acima de "
+               f"**{e['percentil']:.0%}** deles. Veja como o cálculo funciona na página **Nota**.")
+
+
 def aba_jogo_a_jogo(B, jogador):
     jogos_j = B.get_jogador(jogador).copy()
     jogos_j["label"] = jogos_j.apply(B.label_jogo, axis=1)
@@ -97,6 +122,8 @@ def aba_jogo_a_jogo(B, jogador):
     <div style='margin:.4rem 0 1rem'>Nota no jogo:
     <span style='font-size:1.6rem;font-weight:800;color:{cor}'>&nbsp;{nota:.2f}</span></div>
     """)
+
+    _por_que_essa_nota(B, jogador, linha)
 
     categorias = CATEGORIAS_GOLEIRO if B.eh_goleiro(jogador) else CATEGORIAS_LINHA
     for titulo, cols in categorias.items():

@@ -4,8 +4,8 @@ import pandas as pd
 import streamlit as st
 import plotly.express as px
 
-from .componentes import aviso_edicao_comecando, estilo_grafico, html, time_do
-from .config import CORES_CHIP, COR_PLOT
+from .componentes import aviso_edicao_comecando, avatar_html, estilo_grafico, html, time_do
+from .config import COR_PLOT
 from .secao_selecoes import secao_selecoes
 
 
@@ -25,10 +25,8 @@ def lista_ranking(B, titulo, serie, n=5, casas=0):
 
     for i, (nome, valor) in enumerate(serie.head(n).items()):
         marca = medalhas[i] if i < 3 else f"{i + 1}."
-        fundo, _ = CORES_CHIP.get(time_do(B, nome), ("#555555", "#FFFFFF"))
         linhas += (
-            f"<div class='linha'><span>{marca} "
-            f"<span class='nl-dot' style='background:{fundo}'></span>{nome}</span>"
+            f"<div class='linha'><span class='quem'>{marca} {avatar_html(B, nome, 26)}{nome}</span>"
             f"<b>{valor:.{casas}f}</b></div>"
         )
 
